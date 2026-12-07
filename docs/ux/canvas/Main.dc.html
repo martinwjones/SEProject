@@ -64,7 +64,7 @@ button{font-family:inherit}
         <label style="flex: 1 1 220px; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
           <span style="position: absolute; left: -9999px">Location</span>
-          <input class="in" type="text" placeholder="City or region" value="{{loc}}" onInput="{{setLoc}}" style="flex: 1; min-width: 0; border: 0; font: inherit; font-size: 15px; color: #101828; background: transparent; outline: none">
+          <input class="in" type="text" placeholder="City, region or country" value="{{loc}}" onInput="{{setLoc}}" style="flex: 1; min-width: 0; border: 0; font: inherit; font-size: 15px; color: #101828; background: transparent; outline: none">
         </label>
         <button type="button" style="flex: 0 0 auto; height: 48px; padding: 0 24px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Search</button>
       </form>
@@ -196,22 +196,30 @@ const WORK=[['Remote','Remote'],['Hybrid','Hybrid'],['On-site','On-site']];
 const GROUPS=[{key:'work',label:'Work arrangement',opts:WORK},{key:'category',label:'Category',opts:CATS},{key:'type',label:'Job type',opts:TYPES},{key:'level',label:'Job level',opts:LEVELS}];
 const LABEL={};GROUPS.forEach(g=>g.opts.forEach(o=>{LABEL[g.key+':'+o[0]]=o[1];}));
 const LOGO={'Lumen Digital':['#E8EEFF','#1A3591','LD'],'Northwind Tech':['#E6F4F1','#0F5E57','NT'],'Harbour Systems':['#FFF1E6','#9A3F07','HS'],'BrightPath BPO':['#F4EBFF','#5B2BB5','BP']};
+const COUNTRY={SG:{name:'Singapore',alias:[]},AU:{name:'Australia',alias:[]},GB:{name:'United Kingdom',alias:['uk','great britain','britain','england']},MY:{name:'Malaysia',alias:[]},LK:{name:'Sri Lanka',alias:[]}};
+function placeOf(j){const cn=COUNTRY[j.country].name;
+  if(j.remote){const r=j.remote;return r.scope==='worldwide'?'Remote · anywhere':r.scope==='countries'?'Remote · open to '+r.countries.map(c=>COUNTRY[c].name).join(', '):'Remote · '+cn+' only';}
+  return j.city===cn?j.city:j.city+', '+cn;}
+function haystack(j){const codes=j.remote&&j.remote.scope==='countries'?j.remote.countries:[j.country];
+  const parts=[j.city,j.region];codes.forEach(c=>{parts.push(COUNTRY[c].name,c);parts.push.apply(parts,COUNTRY[c].alias);});
+  return parts.filter(Boolean).join(' | ').toLowerCase();}
+function worldwideHit(l){return Object.keys(COUNTRY).some(c=>[COUNTRY[c].name.toLowerCase(),c.toLowerCase()].concat(COUNTRY[c].alias).some(n=>n.startsWith(l)||l.startsWith(n)));}
 const JOBS=[
-{id:'j1',title:'Senior React Developer',company:'Lumen Digital',location:'Singapore',category:'engineering',type:'full-time',level:'senior',work:'Hybrid',salary:'SGD 7,000–9,500 /mo',posted:'2 hours ago',isNew:true},
-{id:'j2',title:'Frontend Engineer',company:'Northwind Tech',location:'Singapore',category:'engineering',type:'full-time',level:'mid-level',work:'Remote',salary:'SGD 5,500–7,000 /mo',posted:'5 hours ago',isNew:true},
-{id:'j3',title:'Graduate Software Engineer',company:'Harbour Systems',location:'Sydney',category:'engineering',type:'full-time',level:'junior',work:'On-site',salary:'AUD 75–85k /yr',posted:'1 day ago',isNew:false},
-{id:'j4',title:'Customer Success Associate',company:'BrightPath BPO',location:'Manchester',category:'bpo',type:'full-time',level:'junior',work:'On-site',salary:'GBP 24–27k /yr',posted:'1 day ago',isNew:false},
-{id:'j5',title:'Product Designer',company:'Lumen Digital',location:'London',category:'design',type:'contract',level:'mid-level',work:'Hybrid',salary:'GBP 450 /day',posted:'2 days ago',isNew:false},
-{id:'j6',title:'Node.js Backend Engineer',company:'Northwind Tech',location:'Remote · open to Singapore, Malaysia, Sri Lanka',category:'engineering',type:'contract',level:'senior',work:'Remote',salary:'USD 6,500–8,000 /mo',posted:'3 days ago',isNew:false},
-{id:'j7',title:'Marketing Intern',company:'Harbour Systems',location:'Sydney',category:'marketing',type:'internship',level:'internship',work:'On-site',salary:'AUD 30 /hr',posted:'4 days ago',isNew:false},
-{id:'j8',title:'HR Business Partner',company:'BrightPath BPO',location:'London',category:'hr',type:'full-time',level:'lead',work:'Hybrid',salary:'GBP 55–62k /yr',posted:'6 days ago',isNew:false}];
+{id:'j1',title:'Senior React Developer',company:'Lumen Digital',city:'Singapore',region:null,country:'SG',category:'engineering',type:'full-time',level:'senior',work:'Hybrid',salary:'SGD 7,000–9,500 /mo',posted:'2 hours ago',isNew:true},
+{id:'j2',title:'Frontend Engineer',company:'Northwind Tech',city:'Singapore',region:null,country:'SG',remote:{scope:'country'},category:'engineering',type:'full-time',level:'mid-level',work:'Remote',salary:'SGD 5,500–7,000 /mo',posted:'5 hours ago',isNew:true},
+{id:'j3',title:'Graduate Software Engineer',company:'Harbour Systems',city:'Sydney',region:'New South Wales',country:'AU',category:'engineering',type:'full-time',level:'junior',work:'On-site',salary:'AUD 75–85k /yr',posted:'1 day ago',isNew:false},
+{id:'j4',title:'Customer Success Associate',company:'BrightPath BPO',city:'Manchester',region:'Greater Manchester',country:'GB',category:'bpo',type:'full-time',level:'junior',work:'On-site',salary:'GBP 24–27k /yr',posted:'1 day ago',isNew:false},
+{id:'j5',title:'Product Designer',company:'Lumen Digital',city:'London',region:'Greater London',country:'GB',category:'design',type:'contract',level:'mid-level',work:'Hybrid',salary:'GBP 450 /day',posted:'2 days ago',isNew:false},
+{id:'j6',title:'Node.js Backend Engineer',company:'Northwind Tech',city:null,region:null,country:'SG',remote:{scope:'countries',countries:['SG','MY','LK']},category:'engineering',type:'contract',level:'senior',work:'Remote',salary:'USD 6,500–8,000 /mo',posted:'3 days ago',isNew:false},
+{id:'j7',title:'Marketing Intern',company:'Harbour Systems',city:'Sydney',region:'New South Wales',country:'AU',category:'marketing',type:'internship',level:'internship',work:'On-site',salary:'AUD 30 /hr',posted:'4 days ago',isNew:false},
+{id:'j8',title:'HR Business Partner',company:'BrightPath BPO',city:'London',region:'Greater London',country:'GB',category:'hr',type:'full-time',level:'lead',work:'Hybrid',salary:'GBP 55–62k /yr',posted:'6 days ago',isNew:false}];
 class Component extends DCLogic {
   constructor(p){super(p);this.state={q:'',loc:'',sel:{work:[],category:[],type:[],level:[]},collapsed:{},saved:{j2:true},fltOpen:false,signInOverride:null,showSignIn:false,pending:null,toast:''};}
   isSignedIn(){return this.state.signInOverride!==null?this.state.signInOverride:!!this.props.signedIn;}
   flash(t){this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),2400);}
   match(j,except){const s=this.state,q=s.q.trim().toLowerCase(),l=s.loc.trim().toLowerCase();
     if(q&&!(j.title+' '+j.company).toLowerCase().includes(q))return false;
-    if(l&&!j.location.toLowerCase().includes(l))return false;
+    if(l&&!(haystack(j).includes(l)||(j.remote&&j.remote.scope==='worldwide'&&worldwideHit(l))))return false;
     return GROUPS.every(g=>g.key===except||s.sel[g.key].length===0||s.sel[g.key].includes(j[g.key]));}
   toggleSel(key,code){const cur=this.state.sel[key];const next=cur.includes(code)?cur.filter(c=>c!==code):cur.concat(code);this.setState({sel:Object.assign({},this.state.sel,{[key]:next})});}
   renderVals(){
@@ -223,7 +231,7 @@ class Component extends DCLogic {
         return{label,count,checked,color:count===0&&!checked?'#98A2B3':'#344054',toggle:()=>this.toggleSel(g.key,code)};})};});
     const chips=[];GROUPS.forEach(g=>s.sel[g.key].forEach(code=>chips.push({label:LABEL[g.key+':'+code],remove:()=>this.toggleSel(g.key,code)})));
     const jobs=JOBS.filter(j=>this.match(j,null)).map(j=>{const saved=signedIn&&!!s.saved[j.id];const lg=LOGO[j.company];
-      return Object.assign({},j,{typeLabel:LABEL['type:'+j.type],levelLabel:LABEL['level:'+j.level],categoryLabel:LABEL['category:'+j.category],
+      return Object.assign({},j,{location:placeOf(j),typeLabel:LABEL['type:'+j.type],levelLabel:LABEL['level:'+j.level],categoryLabel:LABEL['category:'+j.category],
         logoBg:lg[0],logoFg:lg[1],initials:lg[2],saved,saveFill:saved?accent:'none',saveStroke:saved?accent:'#667085',saveLabel:saved?'Remove '+j.title+' from saved jobs':'Save '+j.title,
         toggleSave:()=>{if(!this.isSignedIn()){this.setState({showSignIn:true,pending:{kind:'save',id:j.id}});return;}
           this.setState({saved:Object.assign({},s.saved,{[j.id]:!saved})});this.flash(saved?'Removed from saved jobs':'Saved — find it under Saved jobs');}});});

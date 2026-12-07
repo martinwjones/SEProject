@@ -112,13 +112,13 @@ th{font-weight:600}
 <script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["Partner Admin","Partner Recruiter"],"default":"Partner Admin","section":"Persona"},"newPartner":{"editor":"boolean","default":false,"section":"State"},"$preview":{"width":1440,"height":900}}'>
 const ST={active:['Active','#E7F6EC','#146C2E'],draft:['Draft','#F2F4F7','#344054'],expired:['Expired','#FFF6E5','#8A5300'],taken_down:['Taken down','#FDECEC','#B42318']};
 const ROWS=[
-{id:1,title:'Customer Success Associate',meta:'Manchester · Full-time · Junior',status:'active',posted:'1 Dec 2026',expires:'in 54 days',newApps:9,total:41},
-{id:2,title:'Team Lead, Customer Operations',meta:'Manchester · Full-time · Lead',status:'active',posted:'12 Oct 2026',expires:'in 4 days',warn:true,newApps:2,total:27},
-{id:3,title:'HR Business Partner',meta:'London · Full-time · Lead',status:'active',posted:'1 Dec 2026',expires:'in 54 days',newApps:5,total:18},
-{id:4,title:'Backend Engineer (Node.js)',meta:'London · Contract · Senior',status:'active',posted:'20 Nov 2026',expires:'in 43 days',newApps:4,total:22},
+{id:1,title:'Customer Success Associate',meta:'Manchester, UK · Full-time · Junior',status:'active',posted:'1 Dec 2026',expires:'in 54 days',newApps:9,total:41},
+{id:2,title:'Team Lead, Customer Operations',meta:'Manchester, UK · Full-time · Lead',status:'active',posted:'12 Oct 2026',expires:'in 4 days',warn:true,newApps:2,total:27},
+{id:3,title:'HR Business Partner',meta:'London, UK · Full-time · Lead',status:'active',posted:'1 Dec 2026',expires:'in 54 days',newApps:5,total:18},
+{id:4,title:'Backend Engineer (Node.js)',meta:'London, UK · Contract · Senior',status:'active',posted:'20 Nov 2026',expires:'in 43 days',newApps:4,total:22},
 {id:5,title:'Payroll Specialist',meta:'Untagged — add a level to publish',status:'draft',posted:'—',expires:'—',newApps:0,total:0},
-{id:6,title:'Night Shift Agent (Spanish)',meta:'Manchester · Part-time · Junior',status:'taken_down',posted:'2 Sep 2026',expires:'—',newApps:0,total:31},
-{id:7,title:'Quality Analyst',meta:'Manchester · Full-time · Mid-level',status:'expired',posted:'1 Sep 2026',expires:'30 Oct 2026',newApps:0,total:9}];
+{id:6,title:'Night Shift Agent (Spanish)',meta:'Manchester, UK · Part-time · Junior',status:'taken_down',posted:'2 Sep 2026',expires:'—',newApps:0,total:31},
+{id:7,title:'Quality Analyst',meta:'Manchester, UK · Full-time · Mid-level',status:'expired',posted:'1 Sep 2026',expires:'30 Oct 2026',newApps:0,total:9}];
 const NAV=[['Dashboard','PartnerDashboard.dc.html',true],['Jobs','PartnerDashboard.dc.html',true],['Applicants','PartnerApplicants.dc.html',true],['Search applicants (AI)','PartnerAISearch.dc.html',true],['Company profile','PartnerDashboard.dc.html',false],['Team & roles','PartnerDashboard.dc.html',false],['Sign-in settings','PartnerDashboard.dc.html',false]];
 class Component extends DCLogic {
   constructor(p){super(p);this.state={filter:'all',over:{},confirm:null};}
