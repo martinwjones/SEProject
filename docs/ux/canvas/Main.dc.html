@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job search — desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2448C2;text-decoration:none}a:hover{color:#1A3591}
+.in:focus{outline:2px solid #2448C2;outline-offset:1px}
+.card{transition:box-shadow .15s,border-color .15s}.card:hover{border-color:#C9D2E3;box-shadow:0 4px 16px rgba(16,24,40,.06)}
+.ghost:hover{background:#EEF1F6}
+.opt:hover{background:#F2F4F7}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #101828; min-height: 100vh; background: #F6F7F9">
+
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E4E7EC">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 32px">
+        <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; color: #101828; font-weight: 700; font-size: 17px">
+          <span style="width: 30px; height: 30px; border-radius: 8px; background: {{accent}}; display: inline-flex; align-items: center; justify-content: center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg>
+          </span>
+          Awesome Jobs
+        </a>
+        <nav aria-label="Main" style="display: flex; gap: 4px">
+          <a href="Main.dc.html" style="padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: #101828; background: #EEF1F6">Find jobs</a>
+          <a href="SeekerAccount.dc.html" style="padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #475467">Saved jobs</a>
+          <a href="SeekerAccount.dc.html" style="padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #475467">Applications</a>
+        </nav>
+      </div>
+      <sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
+        <a href="SeekerAccount.dc.html" style="display: flex; align-items: center; gap: 10px; color: #101828; font-size: 14px; font-weight: 500">
+          <span style="width: 32px; height: 32px; border-radius: 50%; background: #DCE4FF; color: #1A3591; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">DP</span>
+          Dilnoza
+        </a>
+      </sc-if>
+      <sc-if value="{{signedOut}}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{openSignIn}}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #D0D5DD; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #101828; cursor: pointer">Sign in</button>
+      </sc-if>
+    </div>
+  </header>
+
+  <section style="background: #FFFFFF; border-bottom: 1px solid #E4E7EC">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 28px">
+      <h1 style="margin: 0 0 6px; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Find your next role</h1>
+      <p style="margin: 0 0 20px; font-size: 15px; color: #475467">Fresh local jobs from vetted companies. Browse freely — sign in only when you apply.</p>
+      <form style="display: flex; flex-wrap: wrap; gap: 12px">
+        <label style="flex: 2 1 320px; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <span style="position: absolute; left: -9999px">Keyword</span>
+          <input class="in" type="search" placeholder="Job title, company or keyword" value="{{q}}" onInput="{{setQ}}" style="flex: 1; min-width: 0; border: 0; font: inherit; font-size: 15px; color: #101828; background: transparent; outline: none">
+        </label>
+        <label style="flex: 1 1 220px; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+          <span style="position: absolute; left: -9999px">Location</span>
+          <input class="in" type="text" placeholder="City or region" value="{{loc}}" onInput="{{setLoc}}" style="flex: 1; min-width: 0; border: 0; font: inherit; font-size: 15px; color: #101828; background: transparent; outline: none">
+        </label>
+        <button type="button" style="flex: 0 0 auto; height: 48px; padding: 0 24px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Search</button>
+      </form>
+    </div>
+  </section>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+    <aside aria-label="Filters" style="flex: 1 1 240px; max-width: 280px; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 8px 0">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 6px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 600">Filters</h2>
+        <sc-if value="{{hasChips}}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="ghost" onClick="{{clearAll}}" style="border: 0; background: transparent; color: #2448C2; font-size: 13px; font-weight: 600; padding: 6px 8px; border-radius: 6px; cursor: pointer">Clear all</button>
+        </sc-if>
+      </div>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+        <div style="border-top: 1px solid #F2F4F7; padding: 4px 0">
+          <button type="button" class="ghost" onClick="{{g.toggleOpen}}" aria-expanded="{{g.open}}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #344054; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer">
+            {{g.label}}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="{{g.chevron}}"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+          <sc-if value="{{g.open}}" hint-placeholder-val="{{ true }}">
+            <div style="padding: 0 8px 8px">
+              <sc-for list="{{g.options}}" as="o" hint-placeholder-count="5">
+                <label class="opt" style="display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 8px; border-radius: 6px; cursor: pointer; font-size: 14px; color: {{o.color}}">
+                  <input type="checkbox" checked="{{o.checked}}" onChange="{{o.toggle}}" style="width: 16px; height: 16px; margin: 0; accent-color: {{accent}}">
+                  <span style="flex: 1">{{o.label}}</span>
+                  <span style="font-size: 12px; color: #667085; font-variant-numeric: tabular-nums">{{o.count}}</span>
+                </label>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </aside>
+
+    <section aria-label="Results" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+        <p style="margin: 0; font-size: 14px; color: #475467" aria-live="polite"><strong style="color: #101828">{{count}} jobs</strong> · newest first</p>
+        <button type="button" onClick="{{createAlert}}" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #D0D5DD; border-radius: 8px; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #344054; cursor: pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg>
+          {{alertLabel}}
+        </button>
+      </div>
+
+      <sc-if value="{{hasChips}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{chips}}" as="c" hint-placeholder-count="2">
+            <button type="button" onClick="{{c.remove}}" aria-label="Remove filter {{c.label}}" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 12px; border: 1px solid #C7D3F6; border-radius: 999px; background: #EEF2FF; color: #1A3591; font-size: 13px; font-weight: 500; cursor: pointer">
+              {{c.label}}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-for list="{{jobs}}" as="j" hint-placeholder-count="5">
+        <article class="card" style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start">
+          <span aria-hidden="true" style="flex: 0 0 44px; height: 44px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; background: {{j.logoBg}}; color: {{j.logoFg}}">{{j.initials}}</span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+              <a href="JobDetail.dc.html" style="font-size: 16px; font-weight: 600; color: #101828">{{j.title}}</a>
+              <sc-if value="{{j.isNew}}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 11px; font-weight: 700; color: #146C2E; background: #E7F6EC; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em">New</span>
+              </sc-if>
+            </div>
+            <p style="margin: 0; font-size: 14px; color: #475467">{{j.company}} · {{j.location}}</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px">
+              <span style="font-size: 12px; font-weight: 500; color: #344054; background: #F2F4F7; padding: 4px 8px; border-radius: 6px">{{j.typeLabel}}</span>
+              <span style="font-size: 12px; font-weight: 500; color: #344054; background: #F2F4F7; padding: 4px 8px; border-radius: 6px">{{j.levelLabel}}</span>
+              <span style="font-size: 12px; font-weight: 500; color: #344054; background: #F2F4F7; padding: 4px 8px; border-radius: 6px">{{j.categoryLabel}}</span>
+              <span style="font-size: 12px; font-weight: 500; color: #344054; background: #F2F4F7; padding: 4px 8px; border-radius: 6px">{{j.work}}</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex: 0 0 auto">
+            <button type="button" onClick="{{j.toggleSave}}" aria-label="{{j.saveLabel}}" aria-pressed="{{j.saved}}" class="ghost" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="{{j.saveFill}}" stroke="{{j.saveStroke}}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>
+            </button>
+            <span style="font-size: 13px; font-weight: 600; color: #101828; white-space: nowrap">{{j.salary}}</span>
+            <span style="font-size: 12px; color: #667085">{{j.posted}}</span>
+          </div>
+        </article>
+      </sc-for>
+
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFFFFF; border: 1px dashed #D0D5DD; border-radius: 12px; padding: 48px 24px; text-align: center">
+          <p style="margin: 0 0 4px; font-size: 16px; font-weight: 600">0 results — No jobs found</p>
+          <p style="margin: 0 0 16px; font-size: 14px; color: #475467">Try different keywords, or remove a filter.</p>
+          <button type="button" onClick="{{clearAll}}" style="height: 40px; padding: 0 16px; border: 1px solid #D0D5DD; border-radius: 8px; background: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer">Clear search &amp; filters</button>
+        </div>
+      </sc-if>
+    </section>
+  </main>
+
+  <sc-if value="{{showSignIn}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: rgba(16,24,40,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+      <div role="dialog" aria-modal="true" aria-labelledby="si-title" style="width: 100%; max-width: 400px; background: #FFFFFF; border-radius: 16px; padding: 28px; box-shadow: 0 20px 48px rgba(16,24,40,.2); display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start">
+          <h2 id="si-title" style="margin: 0; font-size: 20px; font-weight: 700">Sign in to {{pendingVerb}}</h2>
+          <button type="button" aria-label="Close" onClick="{{closeSignIn}}" class="ghost" style="width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: #475467">No new password. We only use your name and email.</p>
+        <button type="button" onClick="{{signIn}}" style="height: 48px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #101828; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 4px; background: #0A66C2; color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">in</span>Continue with LinkedIn</button>
+        <button type="button" onClick="{{signIn}}" style="height: 48px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #101828; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid #4285F4; color: #4285F4; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box">G</span>Continue with Google</button>
+        <button type="button" onClick="{{signIn}}" style="height: 48px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #101828; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px"><span aria-hidden="true" style="width: 18px; height: 18px; display: inline-grid; grid-template-columns: 1fr 1fr; gap: 2px"><i style="background:#F25022"></i><i style="background:#7FBA00"></i><i style="background:#00A4EF"></i><i style="background:#FFB900"></i></span>Continue with Microsoft</button>
+        <p style="margin: 4px 0 0; font-size: 12px; color: #667085; text-align: center">Same email on another provider? It signs in to the same account.</p>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #101828; color: #FFFFFF; font-size: 14px; padding: 12px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(16,24,40,.25); z-index: 11">{{toastText}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"signedIn":{"editor":"boolean","default":false,"section":"Persona"},"accent":{"editor":"color","default":"#2448C2","options":["#2448C2","#0F766E","#5B3FD1"]},"$preview":{"width":1440,"height":1660}}'>
+const CATS=[['engineering','Engineering'],['sales','Sales'],['marketing','Marketing'],['design','Design'],['operations','Operations'],['finance','Finance'],['hr','HR'],['bpo','BPO/Outsourcing'],['healthcare','Healthcare'],['education','Education'],['hospitality','Hospitality'],['other','Other']];
+const TYPES=[['full-time','Full-time'],['part-time','Part-time'],['contract','Contract'],['internship','Internship'],['temporary','Temporary']];
+const LEVELS=[['internship','Internship'],['junior','Junior'],['mid-level','Mid-level'],['senior','Senior'],['lead','Lead'],['executive','Executive']];
+const WORK=[['Remote','Remote'],['Hybrid','Hybrid'],['On-site','On-site']];
+const GROUPS=[{key:'work',label:'Work arrangement',opts:WORK},{key:'category',label:'Category',opts:CATS},{key:'type',label:'Job type',opts:TYPES},{key:'level',label:'Job level',opts:LEVELS}];
+const LABEL={};GROUPS.forEach(g=>g.opts.forEach(o=>{LABEL[g.key+':'+o[0]]=o[1];}));
+const LOGO={'Lumen Digital':['#E8EEFF','#1A3591','LD'],'Northwind Tech':['#E6F4F1','#0F5E57','NT'],'Harbour Systems':['#FFF1E6','#9A3F07','HS'],'BrightPath BPO':['#F4EBFF','#5B2BB5','BP']};
+const JOBS=[
+{id:'j1',title:'Senior React Developer',company:'Lumen Digital',location:'Singapore',category:'engineering',type:'full-time',level:'senior',work:'Hybrid',salary:'SGD 7,000–9,500 /mo',posted:'2 hours ago',isNew:true},
+{id:'j2',title:'Frontend Engineer',company:'Northwind Tech',location:'Singapore',category:'engineering',type:'full-time',level:'mid-level',work:'Remote',salary:'SGD 5,500–7,000 /mo',posted:'5 hours ago',isNew:true},
+{id:'j3',title:'Graduate Software Engineer',company:'Harbour Systems',location:'Sydney',category:'engineering',type:'full-time',level:'junior',work:'On-site',salary:'AUD 75–85k /yr',posted:'1 day ago',isNew:false},
+{id:'j4',title:'Customer Success Associate',company:'BrightPath BPO',location:'Manchester',category:'bpo',type:'full-time',level:'junior',work:'On-site',salary:'GBP 24–27k /yr',posted:'1 day ago',isNew:false},
+{id:'j5',title:'Product Designer',company:'Lumen Digital',location:'London',category:'design',type:'contract',level:'mid-level',work:'Hybrid',salary:'GBP 450 /day',posted:'2 days ago',isNew:false},
+{id:'j6',title:'Node.js Backend Engineer',company:'Northwind Tech',location:'Remote · open to Singapore, Malaysia, Sri Lanka',category:'engineering',type:'contract',level:'senior',work:'Remote',salary:'USD 6,500–8,000 /mo',posted:'3 days ago',isNew:false},
+{id:'j7',title:'Marketing Intern',company:'Harbour Systems',location:'Sydney',category:'marketing',type:'internship',level:'internship',work:'On-site',salary:'AUD 30 /hr',posted:'4 days ago',isNew:false},
+{id:'j8',title:'HR Business Partner',company:'BrightPath BPO',location:'London',category:'hr',type:'full-time',level:'lead',work:'Hybrid',salary:'GBP 55–62k /yr',posted:'6 days ago',isNew:false}];
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={q:'',loc:'',sel:{work:[],category:[],type:[],level:[]},collapsed:{},saved:{j2:true},signInOverride:null,showSignIn:false,pending:null,toast:''};}
+  isSignedIn(){return this.state.signInOverride!==null?this.state.signInOverride:!!this.props.signedIn;}
+  flash(t){this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),2400);}
+  match(j,except){const s=this.state,q=s.q.trim().toLowerCase(),l=s.loc.trim().toLowerCase();
+    if(q&&!(j.title+' '+j.company).toLowerCase().includes(q))return false;
+    if(l&&!j.location.toLowerCase().includes(l))return false;
+    return GROUPS.every(g=>g.key===except||s.sel[g.key].length===0||s.sel[g.key].includes(j[g.key]));}
+  toggleSel(key,code){const cur=this.state.sel[key];const next=cur.includes(code)?cur.filter(c=>c!==code):cur.concat(code);this.setState({sel:Object.assign({},this.state.sel,{[key]:next})});}
+  renderVals(){
+    const s=this.state,accent=this.props.accent??'#2448C2',signedIn=this.isSignedIn();
+    const groups=GROUPS.map(g=>{const open=!s.collapsed[g.key];return{label:g.label,open,
+      chevron:open?'transition:transform .15s':'transform:rotate(-90deg);transition:transform .15s',
+      toggleOpen:()=>this.setState({collapsed:Object.assign({},s.collapsed,{[g.key]:open})}),
+      options:g.opts.map(([code,label])=>{const count=JOBS.filter(j=>j[g.key]===code&&this.match(j,g.key)).length;const checked=s.sel[g.key].includes(code);
+        return{label,count,checked,color:count===0&&!checked?'#98A2B3':'#344054',toggle:()=>this.toggleSel(g.key,code)};})};});
+    const chips=[];GROUPS.forEach(g=>s.sel[g.key].forEach(code=>chips.push({label:LABEL[g.key+':'+code],remove:()=>this.toggleSel(g.key,code)})));
+    const jobs=JOBS.filter(j=>this.match(j,null)).map(j=>{const saved=signedIn&&!!s.saved[j.id];const lg=LOGO[j.company];
+      return Object.assign({},j,{typeLabel:LABEL['type:'+j.type],levelLabel:LABEL['level:'+j.level],categoryLabel:LABEL['category:'+j.category],
+        logoBg:lg[0],logoFg:lg[1],initials:lg[2],saved,saveFill:saved?accent:'none',saveStroke:saved?accent:'#667085',saveLabel:saved?'Remove '+j.title+' from saved jobs':'Save '+j.title,
+        toggleSave:()=>{if(!this.isSignedIn()){this.setState({showSignIn:true,pending:{kind:'save',id:j.id}});return;}
+          this.setState({saved:Object.assign({},s.saved,{[j.id]:!saved})});this.flash(saved?'Removed from saved jobs':'Saved — find it under Saved jobs');}});});
+    return{accent,q:s.q,loc:s.loc,signedIn,signedOut:!signedIn,groups,chips,hasChips:chips.length>0,jobs,count:jobs.length,empty:jobs.length===0,
+      alertLabel:signedIn?'Email me jobs like these':'Create job alert',
+      showSignIn:s.showSignIn,pendingVerb:s.pending&&s.pending.kind==='save'?'save this job':s.pending&&s.pending.kind==='alert'?'create an alert':'continue',
+      toast:!!s.toast,toastText:s.toast,
+      setQ:e=>this.setState({q:e.target.value}),setLoc:e=>this.setState({loc:e.target.value}),
+      clearAll:()=>this.setState({q:'',loc:'',sel:{work:[],category:[],type:[],level:[]}}),
+      openSignIn:()=>this.setState({showSignIn:true,pending:null}),closeSignIn:()=>this.setState({showSignIn:false,pending:null}),
+      createAlert:()=>{if(!this.isSignedIn()){this.setState({showSignIn:true,pending:{kind:'alert'}});return;}this.flash('Alert created — daily digest, only when there are new matches');},
+      signIn:()=>{const p=s.pending;const patch={signInOverride:true,showSignIn:false,pending:null};
+        if(p&&p.kind==='save')patch.saved=Object.assign({},s.saved,{[p.id]:true});this.setState(patch);
+        this.flash(p&&p.kind==='save'?'Signed in — job saved':p&&p.kind==='alert'?'Signed in — alert created':'Signed in as Dilnoza Perera');}};
+  }
+}
+</script>
+</body>
+</html>

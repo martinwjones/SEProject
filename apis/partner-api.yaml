@@ -1,0 +1,1880 @@
+openapi: 3.1.0
+info:
+  title: Awesome Job Board — Partner API
+  version: 1.0.0
+  contact:
+    name: Awesome Job Board platform team
+  description: |
+    API for the partner portal (Partner Admin, Partner Recruiter). The tenant is always
+    resolved from the token's `organization_id` claim — no path or body carries a company id.
+    Resources belonging to another tenant return 404. See docs/api-design.md §5.
+servers:
+  - url: https://api.awesomejobs.example/partner/v1
+    description: Production (APIM public gateway)
+  - url: https://localhost:8243/partner/v1
+    description: Local dev container (APIM all-in-one)
+
+# WSO2 API Manager extensions — consumed by `apictl import api`, ignored by other tools.
+x-wso2-basePath: /partner/v1
+x-wso2-production-endpoints:
+  urls: [http://partner-routes.internal:9090]
+x-wso2-throttling-tier: Partner300PerMin
+x-wso2-cors:
+  corsConfigurationEnabled: true
+  accessControlAllowOrigins: [https://partners.awesomejobs.example]
+  accessControlAllowCredentials: false
+  accessControlAllowHeaders: [authorization, content-type, if-match, idempotency-key]
+  accessControlAllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+x-wso2-response-cache:
+  enabled: false
+x-wso2-request-interceptor-notes: Backend JWT carries organization_id; services map it to company_id.
+
+tags:
+  - name: Session
+  - name: Dashboard
+  - name: Jobs
+  - name: Applications
+  - name: Applicants
+  - name: Notes
+  - name: AI Search
+  - name: Company
+  - name: Users
+
+security:
+  - oauth2: []
+
+paths:
+  /me:
+    get:
+      tags: [Session]
+      operationId: getPartnerMe
+      summary: Current partner user, role, granted scopes and company
+      description: The SPA uses `scopes` to show only permitted actions.
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerSession'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      operationId: getPartnerDashboard
+      summary: Company recruitment summary
+      security:
+        - oauth2: [dashboard:read]
+      responses:
+        '200':
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /jobs:
+    get:
+      tags: [Jobs]
+      operationId: listPartnerJobs
+      summary: List my company's jobs
+      security:
+        - oauth2: [job:read]
+      parameters:
+        - $ref: '#/components/parameters/JobStatusFilter'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/JobSort'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Job rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobRowPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Jobs]
+      operationId: createPartnerJob
+      summary: Create a draft job
+      description: Only `title` is required for a draft. `company_id` is taken from the token.
+      security:
+        - oauth2: [job:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobCreate'
+      responses:
+        '201':
+          description: Draft created
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /jobs/{jobId}:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [Jobs]
+      operationId: getPartnerJob
+      summary: Get a job (any status)
+      security:
+        - oauth2: [job:read]
+      responses:
+        '200':
+          description: Job
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Jobs]
+      operationId: updatePartnerJob
+      summary: Update a job (JSON Merge Patch)
+      security:
+        - oauth2: [job:write]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/JobUpdate'
+      responses:
+        '200':
+          description: Updated job
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /jobs/{jobId}/publish:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    post:
+      tags: [Jobs]
+      operationId: publishPartnerJob
+      summary: Publish a draft
+      description: Requires category, type and level. `expiresAt` defaults to +60 days.
+      security:
+        - oauth2: [job:write]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpiryRequest'
+      responses:
+        '200':
+          description: Job is now active
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/PublishRequirementsNotMet'
+  /jobs/{jobId}/take-down:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    post:
+      tags: [Jobs]
+      operationId: takeDownPartnerJob
+      summary: Take down an active job (Partner Admin)
+      security:
+        - oauth2: [job:takedown]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TakeDownRequest'
+      responses:
+        '200':
+          description: Job taken down
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /jobs/{jobId}/reinstate:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    post:
+      tags: [Jobs]
+      operationId: reinstatePartnerJob
+      summary: Reinstate an expired or taken-down job (Partner Admin)
+      security:
+        - oauth2: [job:reinstate]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpiryRequest'
+      responses:
+        '200':
+          description: Job active again
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /jobs/{jobId}/applications:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [Applications]
+      operationId: listPartnerJobApplications
+      summary: Applicants for a job
+      description: '`otherApplicationsCount` counts only applications to this company''s jobs.'
+      security:
+        - oauth2: [application:read]
+      parameters:
+        - $ref: '#/components/parameters/ApplicationStatusFilter'
+        - $ref: '#/components/parameters/ApplicationSort'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Applicant rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationRowPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /jobs/{jobId}/applications/cvs.zip:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [Applications]
+      operationId: downloadPartnerJobCvsZip
+      summary: Download all CVs for a job as a streamed ZIP
+      description: Files named `001_Name_CV.pdf`; missing objects listed in `MANIFEST-skipped.txt`. Audit-logged.
+      security:
+        - oauth2: [cv:download-all]
+      x-wso2-throttling-tier: Zip5PerMin
+      responses:
+        '200':
+          $ref: '#/components/responses/ZipStream'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /applications/{applicationId}:
+    parameters:
+      - $ref: '#/components/parameters/ApplicationId'
+    get:
+      tags: [Applications]
+      operationId: getPartnerApplication
+      summary: Application detail with status history
+      security:
+        - oauth2: [application:read]
+      responses:
+        '200':
+          description: Application
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationDetail'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /applications/{applicationId}/status:
+    parameters:
+      - $ref: '#/components/parameters/ApplicationId'
+    put:
+      tags: [Applications]
+      operationId: setPartnerApplicationStatus
+      summary: Change application status (immediate, audited)
+      security:
+        - oauth2: [application:status]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusChange'
+      responses:
+        '200':
+          description: Updated application row
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationRow'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /applications/{applicationId}/cv:
+    parameters:
+      - $ref: '#/components/parameters/ApplicationId'
+    get:
+      tags: [Applications]
+      operationId: getPartnerApplicationCv
+      summary: Pre-signed download URL for the CV used in this application
+      security:
+        - oauth2: [cv:download]
+      responses:
+        '200':
+          $ref: '#/components/responses/Download'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /applications/{applicationId}/notes:
+    parameters:
+      - $ref: '#/components/parameters/ApplicationId'
+    get:
+      tags: [Notes]
+      operationId: listPartnerApplicationNotes
+      summary: Application-level notes (oldest first)
+      security:
+        - oauth2: [note:read]
+      responses:
+        '200':
+          $ref: '#/components/responses/NoteList'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Notes]
+      operationId: addPartnerApplicationNote
+      summary: Add an application-level note (append-only)
+      security:
+        - oauth2: [note:write]
+      requestBody:
+        $ref: '#/components/requestBodies/NoteCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/NoteCreated'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /applicants/{applicantId}:
+    parameters:
+      - $ref: '#/components/parameters/ApplicantId'
+    get:
+      tags: [Applicants]
+      operationId: getPartnerApplicant
+      summary: Applicant summary and their applications to this company
+      security:
+        - oauth2: [application:read]
+      responses:
+        '200':
+          description: Applicant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Applicant'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /applicants/{applicantId}/notes:
+    parameters:
+      - $ref: '#/components/parameters/ApplicantId'
+    get:
+      tags: [Notes]
+      operationId: listPartnerApplicantNotes
+      summary: Applicant-level notes visible to this company
+      security:
+        - oauth2: [note:read]
+      responses:
+        '200':
+          $ref: '#/components/responses/NoteList'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Notes]
+      operationId: addPartnerApplicantNote
+      summary: Add an applicant-level note (scoped to this company)
+      security:
+        - oauth2: [note:write]
+      requestBody:
+        $ref: '#/components/requestBodies/NoteCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/NoteCreated'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /applicants/{applicantId}/cvs:
+    parameters:
+      - $ref: '#/components/parameters/ApplicantId'
+    get:
+      tags: [Applicants]
+      operationId: listPartnerApplicantCvs
+      summary: CV history limited to CVs submitted to this company's jobs
+      security:
+        - oauth2: [application:read]
+      responses:
+        '200':
+          $ref: '#/components/responses/CvHistory'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /applicants/{applicantId}/cvs/{cvId}:
+    parameters:
+      - $ref: '#/components/parameters/ApplicantId'
+      - $ref: '#/components/parameters/CvId'
+    get:
+      tags: [Applicants]
+      operationId: getPartnerApplicantCv
+      summary: Pre-signed download URL for a CV in the applicant's history
+      security:
+        - oauth2: [cv:download]
+      responses:
+        '200':
+          $ref: '#/components/responses/Download'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /applicant-search:
+    post:
+      tags: [AI Search]
+      operationId: searchApplicants
+      summary: Natural-language applicant search (guardrailed)
+      description: |
+        The query is screened by the guardrail classifier before any CV data is accessed.
+        Protected-class criteria → 422 `QUERY_BLOCKED` with a compliant suggestion.
+        Classifier/model unavailable → 503 (fail closed). All queries are audit-logged. (UC-PARTNER-011/012)
+      security:
+        - oauth2: [applicant:search]
+      x-wso2-throttling-tier: AiSearch30PerMin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicantSearchRequest'
+            examples:
+              allowed:
+                value:
+                  query: backend engineer with 6+ years of Node.js and J2EE experience based in Austin, Texas
+                  limit: 20
+              blocked:
+                value:
+                  query: I want a female UX designer, potentially in her late twenties
+      responses:
+        '200':
+          description: Ranked results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicantSearchResult'
+              examples:
+                allowed:
+                  value:
+                    results:
+                      - applicantId: 01938a40-0000-7000-8000-000000000001
+                        name: Marcus Lee
+                        location: Austin, TX
+                        score: 0.91
+                        matched:
+                          skills: [Node.js, J2EE, PostgreSQL]
+                          yearsExperience: 8
+                        explanation: 8 years of backend development with Node.js and J2EE at two fintech firms. Based in Austin.
+                        latestCv:
+                          applicationId: 01938a40-0000-7000-8000-000000000002
+                          filename: Marcus_Lee_CV.pdf
+                        appliedTo:
+                          - jobId: 01938a40-0000-7000-8000-000000000003
+                            title: Senior Backend Engineer
+                            status: shortlisted
+                    processingCount: 2
+                    auditId: 01938a40-0000-7000-8000-000000000004
+                noMatches:
+                  value:
+                    results: []
+                    processingCount: 0
+                    suggestions: [Remove the location, Lower the years of experience]
+                    auditId: 01938a40-0000-7000-8000-000000000005
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Query blocked by the guardrail
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/QueryBlockedProblem'
+              examples:
+                blocked:
+                  value:
+                    type: https://api.awesomejobs.example/problems/query-blocked
+                    title: This search can't be run
+                    status: 422
+                    code: QUERY_BLOCKED
+                    detail: Searches can't filter on age or gender. These are protected characteristics under employment law.
+                    blockedCategories: [age, gender]
+                    suggestion: UX designer with 3+ years of Figma and user research experience
+                    auditId: 01938a40-0000-7000-8000-000000000006
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /company:
+    get:
+      tags: [Company]
+      operationId: getPartnerCompany
+      summary: My company profile
+      security:
+        - oauth2: [company:read]
+      responses:
+        '200':
+          description: Company
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+    patch:
+      tags: [Company]
+      operationId: updatePartnerCompany
+      summary: Update description and website (name is read-only)
+      security:
+        - oauth2: [company:write]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/CompanyUpdate'
+      responses:
+        '200':
+          description: Updated company
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/BusinessRule'
+  /company/logo:
+    put:
+      tags: [Company]
+      operationId: replacePartnerCompanyLogo
+      summary: Upload or replace the company logo
+      security:
+        - oauth2: [company:write]
+      requestBody:
+        $ref: '#/components/requestBodies/LogoUpload'
+      responses:
+        '200':
+          description: Updated company
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/FileTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedFileType'
+
+  /users:
+    get:
+      tags: [Users]
+      operationId: listPartnerUsers
+      summary: List users in my organization
+      security:
+        - oauth2: [partner-user:manage]
+      responses:
+        '200':
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PartnerUser'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Users]
+      operationId: invitePartnerUser
+      summary: Invite / allow-list a user by email
+      security:
+        - oauth2: [partner-user:manage]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerUserInvite'
+      responses:
+        '201':
+          description: Invited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerUser'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /users/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    patch:
+      tags: [Users]
+      operationId: updatePartnerUserRole
+      summary: Change a user's role
+      security:
+        - oauth2: [partner-user:manage]
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  $ref: '#/components/schemas/PartnerRole'
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerUser'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Users]
+      operationId: revokePartnerUser
+      summary: Revoke a user's access
+      security:
+        - oauth2: [partner-user:manage]
+      responses:
+        '204':
+          description: Revoked; sessions revoked in IAM
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: WSO2 Identity Server / Asgardeo organization login (enterprise IdP or LDAP). Authorization Code + PKCE.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.awesomejobs.example/o/oauth2/authorize
+          tokenUrl: https://login.awesomejobs.example/o/oauth2/token
+          refreshUrl: https://login.awesomejobs.example/o/oauth2/token
+          scopes:
+            dashboard:read: View dashboard metrics
+            job:read: List and view jobs
+            job:write: Create, edit, tag and publish jobs
+            job:takedown: Take down jobs
+            job:reinstate: Reinstate jobs
+            application:read: View applicants and CV history
+            application:status: Change application status
+            note:read: Read notes
+            note:write: Add notes
+            cv:download: Download a single CV
+            cv:download-all: Download all CVs for a job
+            applicant:search: AI applicant search
+            company:read: View company profile
+            company:write: Edit company profile
+            partner-user:manage: Manage partner users
+
+  parameters:
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      description: Job id
+      schema:
+        $ref: '#/components/schemas/Id'
+    ApplicationId:
+      name: applicationId
+      in: path
+      required: true
+      description: Application id
+      schema:
+        $ref: '#/components/schemas/Id'
+    ApplicantId:
+      name: applicantId
+      in: path
+      required: true
+      description: Applicant (seeker) id
+      schema:
+        $ref: '#/components/schemas/Id'
+    CvId:
+      name: cvId
+      in: path
+      required: true
+      description: CV id
+      schema:
+        $ref: '#/components/schemas/Id'
+    UserId:
+      name: userId
+      in: path
+      required: true
+      description: Partner user id
+      schema:
+        $ref: '#/components/schemas/Id'
+    Q:
+      name: q
+      in: query
+      description: Title search
+      schema:
+        type: string
+        maxLength: 200
+    JobStatusFilter:
+      name: status
+      in: query
+      description: Filter by status (repeatable)
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/JobStatus'
+    JobSort:
+      name: sort
+      in: query
+      description: Sort field and direction
+      schema:
+        type: string
+        enum: [updatedAt:desc, updatedAt:asc, postedAt:desc, postedAt:asc, expiresAt:asc, expiresAt:desc, title:asc, title:desc, applicants:desc]
+        default: updatedAt:desc
+    ApplicationStatusFilter:
+      name: status
+      in: query
+      description: Filter by application status (repeatable)
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/ApplicationStatus'
+    ApplicationSort:
+      name: sort
+      in: query
+      description: Sort by any column
+      schema:
+        type: string
+        enum: [appliedAt:desc, appliedAt:asc, name:asc, name:desc, email:asc, email:desc, cvFilename:asc, cvFilename:desc, status:asc, status:desc]
+        default: appliedAt:desc
+    Page:
+      name: page
+      in: query
+      description: 1-based page number
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      description: Rows per page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 25
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: ETag from the last read; stale values return 412
+      schema:
+        type: string
+
+  headers:
+    ETag:
+      description: Resource version for optimistic concurrency
+      schema:
+        type: string
+        examples: ['"7"']
+    Location:
+      description: URL of the created resource
+      schema:
+        type: string
+        format: uri-reference
+
+  requestBodies:
+    NoteCreate:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NoteCreate'
+    LogoUpload:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [file]
+            properties:
+              file:
+                type: string
+                contentMediaType: application/octet-stream
+                description: PNG, JPEG, SVG or WebP, max 1 MB
+          encoding:
+            file:
+              contentType: image/png, image/jpeg, image/svg+xml, image/webp
+
+  schemas:
+    Id:
+      type: string
+      format: uuid
+      examples: [01938a2e-7c4b-7d2a-9f1e-2b3c4d5e6f70]
+    Code:
+      type: string
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+      maxLength: 40
+    TagRef:
+      type: object
+      required: [code, label]
+      properties:
+        code:
+          $ref: '#/components/schemas/Code'
+        label:
+          type: string
+    JobStatus:
+      type: string
+      enum: [draft, active, expired, taken_down]
+    ApplicationStatus:
+      type: string
+      enum: [new, reviewed, shortlisted, rejected, selected]
+    PartnerRole:
+      type: string
+      enum: [partner_admin, partner_recruiter]
+    WorkArrangement:
+      type: string
+      enum: [onsite, hybrid, remote]
+    Location:
+      type: object
+      properties:
+        city:
+          type: [string, 'null']
+          maxLength: 100
+        region:
+          type: [string, 'null']
+          maxLength: 100
+        country:
+          type: [string, 'null']
+          pattern: '^[A-Z]{2}$'
+          description: >-
+            ISO 3166-1 alpha-2. Required to publish. City is also required to publish
+            unless workArrangement is remote.
+    RemoteEligibility:
+      type: [object, 'null']
+      description: >-
+        Where candidates must live to be eligible. Present only when workArrangement is
+        remote (required to publish a remote job).
+        country = must live in location.country; countries = must live in one of
+        `countries`; worldwide = anywhere.
+      required: [scope]
+      properties:
+        scope:
+          type: string
+          enum: [country, countries, worldwide]
+        countries:
+          type: array
+          description: ISO 3166-1 alpha-2 codes. Required (non-empty) when scope is countries
+          items:
+            type: string
+            pattern: '^[A-Z]{2}$'
+          maxItems: 50
+    Salary:
+      type: [object, 'null']
+      description: >-
+        Optional pay range. The currency is chosen independently of the job's location
+        (e.g. a Singapore-based remote role paid in USD). Amounts are never converted;
+        clients always show the currency code.
+      required: [currency, period]
+      properties:
+        min:
+          type: [number, 'null']
+        max:
+          type: [number, 'null']
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        period:
+          type: string
+          enum: [hour, month, year]
+    EditorJsDocument:
+      type: object
+      description: Editor.js output. Job descriptions ≤ 500 blocks.
+      required: [blocks]
+      properties:
+        time:
+          type: integer
+          format: int64
+        version:
+          type: string
+        blocks:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/EditorJsBlock'
+    EditorJsBlock:
+      type: object
+      required: [type, data]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [paragraph, header, list, code, quote, table, delimiter]
+        data:
+          type: object
+          additionalProperties: true
+    NoteDocument:
+      type: object
+      description: Editor.js note — ≤ 20 blocks; paragraph, header (h3–h6), list, code, quote only.
+      required: [blocks]
+      properties:
+        time:
+          type: integer
+          format: int64
+        version:
+          type: string
+        blocks:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required: [type, data]
+            properties:
+              id:
+                type: string
+              type:
+                type: string
+                enum: [paragraph, header, list, code, quote]
+              data:
+                type: object
+                additionalProperties: true
+    Actor:
+      type: object
+      required: [type, name]
+      properties:
+        type:
+          type: string
+          enum: [platform_admin, partner_user, system]
+        id:
+          oneOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        name:
+          type: string
+    ApplicantCounts:
+      type: object
+      required: [total, new]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        new:
+          type: integer
+          minimum: 0
+    PartnerSession:
+      type: object
+      required: [id, name, email, role, scopes, company]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/PartnerRole'
+        scopes:
+          type: array
+          items:
+            type: string
+          examples:
+            - [dashboard:read, job:read, job:write, application:read, application:status, note:read, note:write, cv:download, cv:download-all, applicant:search, company:read]
+        company:
+          type: object
+          required: [id, name]
+          properties:
+            id:
+              $ref: '#/components/schemas/Id'
+            name:
+              type: string
+            logoUrl:
+              type: [string, 'null']
+              format: uri
+        identitySettingsUrl:
+          type: [string, 'null']
+          format: uri
+          description: Deep link to the IS/Asgardeo organization console (Partner Admin only)
+    Dashboard:
+      type: object
+      required: [counts, recentApplications]
+      properties:
+        counts:
+          type: object
+          required: [active, draft, expired, takenDown, applicantsTotal, applicantsNew]
+          properties:
+            active:
+              type: integer
+            draft:
+              type: integer
+            expired:
+              type: integer
+            takenDown:
+              type: integer
+            applicantsTotal:
+              type: integer
+            applicantsNew:
+              type: integer
+        expiringSoon:
+          type: array
+          description: Active jobs expiring within 7 days
+          items:
+            $ref: '#/components/schemas/JobRow'
+        recentApplications:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [applicationId, applicantName, jobId, jobTitle, appliedAt]
+            properties:
+              applicationId:
+                $ref: '#/components/schemas/Id'
+              applicantName:
+                type: string
+              jobId:
+                $ref: '#/components/schemas/Id'
+              jobTitle:
+                type: string
+              appliedAt:
+                type: string
+                format: date-time
+    JobRow:
+      type: object
+      required: [id, title, status, applicants, updatedAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/JobStatus'
+        postedAt:
+          type: [string, 'null']
+          format: date-time
+        expiresAt:
+          type: [string, 'null']
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        applicants:
+          $ref: '#/components/schemas/ApplicantCounts'
+        missingTags:
+          type: array
+          items:
+            type: string
+            enum: [category, type, level]
+    JobRowPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobRow'
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+    JobFields:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 150
+        description:
+          $ref: '#/components/schemas/EditorJsDocument'
+        location:
+          $ref: '#/components/schemas/Location'
+        workArrangement:
+          oneOf:
+            - $ref: '#/components/schemas/WorkArrangement'
+            - type: 'null'
+        remoteEligibility:
+          $ref: '#/components/schemas/RemoteEligibility'
+        salary:
+          $ref: '#/components/schemas/Salary'
+        category:
+          oneOf:
+            - $ref: '#/components/schemas/Code'
+            - type: 'null'
+        type:
+          oneOf:
+            - $ref: '#/components/schemas/Code'
+            - type: 'null'
+        level:
+          oneOf:
+            - $ref: '#/components/schemas/Code'
+            - type: 'null'
+        expiresAt:
+          type: [string, 'null']
+          format: date-time
+          description: Must be in the future; defaults to publish + 60 days
+    JobCreate:
+      allOf:
+        - $ref: '#/components/schemas/JobFields'
+        - type: object
+          required: [title]
+    JobUpdate:
+      allOf:
+        - $ref: '#/components/schemas/JobFields'
+        - type: object
+          minProperties: 1
+    Job:
+      type: object
+      required: [id, title, status, description, location, publishReadiness, createdAt, updatedAt, version]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+        slug:
+          type: string
+        status:
+          $ref: '#/components/schemas/JobStatus'
+        description:
+          $ref: '#/components/schemas/EditorJsDocument'
+        location:
+          $ref: '#/components/schemas/Location'
+        workArrangement:
+          oneOf:
+            - $ref: '#/components/schemas/WorkArrangement'
+            - type: 'null'
+        remoteEligibility:
+          $ref: '#/components/schemas/RemoteEligibility'
+        salary:
+          $ref: '#/components/schemas/Salary'
+        category:
+          oneOf:
+            - $ref: '#/components/schemas/TagRef'
+            - type: 'null'
+        type:
+          oneOf:
+            - $ref: '#/components/schemas/TagRef'
+            - type: 'null'
+        level:
+          oneOf:
+            - $ref: '#/components/schemas/TagRef'
+            - type: 'null'
+        postedAt:
+          type: [string, 'null']
+          format: date-time
+        expiresAt:
+          type: [string, 'null']
+          format: date-time
+        publishReadiness:
+          type: object
+          required: [ready, missing]
+          properties:
+            ready:
+              type: boolean
+            missing:
+              type: array
+              items:
+                type: string
+                enum: [title, description, country, city, remoteEligibility, category, type, level]
+        applicants:
+          $ref: '#/components/schemas/ApplicantCounts'
+        createdBy:
+          $ref: '#/components/schemas/Actor'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+    ExpiryRequest:
+      type: object
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+          description: Defaults to now + 60 days
+    TakeDownRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+    ApplicationRow:
+      type: object
+      required: [id, applicant, appliedAt, status, noteCount, otherApplicationsCount, anonymised]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        applicant:
+          type: object
+          required: [name]
+          properties:
+            id:
+              oneOf:
+                - $ref: '#/components/schemas/Id'
+                - type: 'null'
+            name:
+              type: string
+              examples: ['[Anonymised Applicant Account]']
+            email:
+              type: [string, 'null']
+              format: email
+        appliedAt:
+          type: string
+          format: date-time
+        cvFilename:
+          type: [string, 'null']
+        status:
+          $ref: '#/components/schemas/ApplicationStatus'
+        noteCount:
+          type: integer
+          description: Application notes + applicant notes visible to the caller
+        otherApplicationsCount:
+          type: integer
+          description: Other applications by the same person within the caller's visibility
+        anonymised:
+          type: boolean
+    ApplicationRowPage:
+      type: object
+      required: [items, total, page, pageSize, statusCounts]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationRow'
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        statusCounts:
+          type: object
+          additionalProperties:
+            type: integer
+          examples:
+            - new: 3
+              reviewed: 4
+              shortlisted: 2
+              rejected: 3
+              selected: 0
+    StatusChange:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/ApplicationStatus'
+    StatusHistoryEntry:
+      type: object
+      required: [to, actor, changedAt]
+      properties:
+        from:
+          oneOf:
+            - $ref: '#/components/schemas/ApplicationStatus'
+            - type: 'null'
+        to:
+          $ref: '#/components/schemas/ApplicationStatus'
+        actor:
+          $ref: '#/components/schemas/Actor'
+        changedAt:
+          type: string
+          format: date-time
+    ApplicationDetail:
+      allOf:
+        - $ref: '#/components/schemas/ApplicationRow'
+        - type: object
+          required: [job, statusHistory]
+          properties:
+            job:
+              type: object
+              required: [id, title, status]
+              properties:
+                id:
+                  $ref: '#/components/schemas/Id'
+                title:
+                  type: string
+                status:
+                  $ref: '#/components/schemas/JobStatus'
+            statusHistory:
+              type: array
+              items:
+                $ref: '#/components/schemas/StatusHistoryEntry'
+    ApplicantApplication:
+      type: object
+      required: [applicationId, jobId, jobTitle, status, appliedAt]
+      properties:
+        applicationId:
+          $ref: '#/components/schemas/Id'
+        jobId:
+          $ref: '#/components/schemas/Id'
+        jobTitle:
+          type: string
+        companyName:
+          type: string
+        status:
+          $ref: '#/components/schemas/ApplicationStatus'
+        appliedAt:
+          type: string
+          format: date-time
+        cvFilename:
+          type: [string, 'null']
+    Applicant:
+      type: object
+      required: [id, name, anonymised, applications]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        email:
+          type: [string, 'null']
+          format: email
+        anonymised:
+          type: boolean
+        applications:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicantApplication'
+    CvHistoryEntry:
+      type: object
+      required: [id, filename, sizeBytes, mimeType, uploadedAt, usedFor]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        filename:
+          type: string
+        sizeBytes:
+          type: integer
+        mimeType:
+          type: string
+          enum:
+            - application/pdf
+            - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+            - application/msword
+        uploadedAt:
+          type: string
+          format: date-time
+        usedFor:
+          type: array
+          description: Applications this CV was submitted with (empty = not attached)
+          items:
+            type: object
+            required: [applicationId, jobTitle]
+            properties:
+              applicationId:
+                $ref: '#/components/schemas/Id'
+              jobTitle:
+                type: string
+    DownloadLink:
+      type: object
+      required: [url, filename, expiresAt]
+      properties:
+        url:
+          type: string
+          format: uri
+          description: Pre-signed URL, valid ≤ 5 minutes
+        filename:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    Note:
+      type: object
+      required: [id, body, author, createdAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        body:
+          $ref: '#/components/schemas/NoteDocument'
+        author:
+          $ref: '#/components/schemas/Actor'
+        createdAt:
+          type: string
+          format: date-time
+    NoteCreate:
+      type: object
+      required: [body]
+      properties:
+        body:
+          $ref: '#/components/schemas/NoteDocument'
+    ApplicantSearchRequest:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: string
+          minLength: 3
+          maxLength: 1000
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+    ApplicantSearchResult:
+      type: object
+      required: [results, processingCount, auditId]
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            required: [applicantId, name, score, matched, explanation, latestCv]
+            properties:
+              applicantId:
+                $ref: '#/components/schemas/Id'
+              name:
+                type: string
+              location:
+                type: [string, 'null']
+              score:
+                type: number
+                minimum: 0
+                maximum: 1
+              matched:
+                type: object
+                properties:
+                  skills:
+                    type: array
+                    items:
+                      type: string
+                  yearsExperience:
+                    type: [number, 'null']
+                  titles:
+                    type: array
+                    items:
+                      type: string
+              explanation:
+                type: string
+              latestCv:
+                type: object
+                required: [applicationId, filename]
+                properties:
+                  applicationId:
+                    $ref: '#/components/schemas/Id'
+                  filename:
+                    type: string
+              appliedTo:
+                type: array
+                items:
+                  type: object
+                  required: [jobId, title, status]
+                  properties:
+                    jobId:
+                      $ref: '#/components/schemas/Id'
+                    title:
+                      type: string
+                    status:
+                      $ref: '#/components/schemas/ApplicationStatus'
+        processingCount:
+          type: integer
+          description: CVs uploaded < 60 s ago that are not yet searchable
+        suggestions:
+          type: array
+          description: Ways to broaden the query when there are no results
+          items:
+            type: string
+        auditId:
+          $ref: '#/components/schemas/Id'
+    QueryBlockedProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [blockedCategories, suggestion, auditId]
+          properties:
+            blockedCategories:
+              type: array
+              items:
+                type: string
+                enum: [gender, age, race, ethnicity, religion, political_affiliation, marital_status, disability, sexual_orientation, national_origin, other_protected]
+            suggestion:
+              type: string
+            auditId:
+              $ref: '#/components/schemas/Id'
+    Company:
+      type: object
+      required: [id, name, version]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          readOnly: true
+          description: Only a platform admin can change the name
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        websiteUrl:
+          type: [string, 'null']
+          format: uri
+          pattern: '^https://'
+        logoUrl:
+          type: [string, 'null']
+          format: uri
+        version:
+          type: integer
+    CompanyUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        websiteUrl:
+          type: [string, 'null']
+          format: uri
+          pattern: '^https://'
+    PartnerUser:
+      type: object
+      required: [id, email, role, status]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        email:
+          type: string
+          format: email
+        name:
+          type: [string, 'null']
+        role:
+          $ref: '#/components/schemas/PartnerRole'
+        status:
+          type: string
+          enum: [invited, active, revoked]
+        lastLoginAt:
+          type: [string, 'null']
+          format: date-time
+    PartnerUserInvite:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/PartnerRole'
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+  responses:
+    ValidationFailed:
+      description: Validation failed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthenticated:
+      description: Missing or expired token
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: Token lacks the required scope (code FORBIDDEN_SCOPE)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://api.awesomejobs.example/problems/forbidden-scope
+            title: You don't have permission to do this
+            status: 403
+            code: FORBIDDEN_SCOPE
+            detail: Taking down a job requires the job:takedown scope.
+    NotFound:
+      description: Not found, or belongs to another company
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Conflict (e.g. invalid state transition, PARTNER_USER_EXISTS, LAST_PARTNER_ADMIN)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PreconditionFailed:
+      description: If-Match does not match the current ETag
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PublishRequirementsNotMet:
+      description: Required fields missing for publishing
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://api.awesomejobs.example/problems/publish-requirements-not-met
+            title: This job isn't ready to publish
+            status: 422
+            code: PUBLISH_REQUIREMENTS_NOT_MET
+            errors:
+              - field: level
+                message: Choose a job level
+    BusinessRule:
+      description: Business rule failed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    FileTooLarge:
+      description: File too large
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnsupportedFileType:
+      description: Unsupported file type
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnavailable:
+      description: Guardrail or model unavailable; search not executed (fail closed)
+      headers:
+        Retry-After:
+          description: Seconds to wait
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Download:
+      description: Pre-signed download link
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DownloadLink'
+    ZipStream:
+      description: Streamed ZIP archive
+      headers:
+        Content-Disposition:
+          description: attachment; filename="<job-slug>-cvs.zip"
+          schema:
+            type: string
+      content:
+        application/zip:
+          schema:
+            type: string
+            contentMediaType: application/zip
+    NoteList:
+      description: Notes, oldest first
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Note'
+    NoteCreated:
+      description: Note added
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Note'
+    CvHistory:
+      description: CV history, newest first
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CvHistoryEntry'

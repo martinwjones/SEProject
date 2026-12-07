@@ -1,0 +1,1226 @@
+openapi: 3.1.0
+info:
+  title: Awesome Job Board — Admin API
+  version: 1.0.0
+  contact:
+    name: Awesome Job Board platform team
+  description: |
+    API for the platform admin portal. Published on the **internal gateway only**.
+    Mirrors the Partner API without tenant scoping and adds onboarding, cross-tenant views
+    and audit. See docs/api-design.md §6.
+
+    Shared schemas are referenced from `partner-api.yaml`; run `redocly bundle` (see apis/README.md)
+    to produce a single file for `apictl import`.
+servers:
+  - url: https://admin-api.internal.awesomejobs.example/admin/v1
+    description: Production (APIM internal gateway, VPN / IP allow-list)
+  - url: https://localhost:8243/admin/v1
+    description: Local dev container (APIM all-in-one)
+
+# WSO2 API Manager extensions — consumed by `apictl import api`, ignored by other tools.
+x-wso2-basePath: /admin/v1
+x-wso2-production-endpoints:
+  urls: [http://admin-api.internal:9090]
+x-wso2-throttling-tier: Admin600PerMin
+x-wso2-gateway-environments: [internal]
+x-wso2-cors:
+  corsConfigurationEnabled: true
+  accessControlAllowOrigins: [https://admin.internal.awesomejobs.example]
+  accessControlAllowCredentials: false
+  accessControlAllowHeaders: [authorization, content-type, if-match]
+  accessControlAllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+x-wso2-response-cache:
+  enabled: false
+
+tags:
+  - name: Dashboard
+  - name: Companies
+  - name: Partner Users
+  - name: Jobs
+  - name: Applications
+  - name: Applicants
+  - name: Notes
+  - name: Reference Data
+  - name: Audit
+
+security:
+  - oauth2: []
+
+paths:
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      operationId: getAdminDashboard
+      summary: Platform-wide KPIs
+      security:
+        - oauth2: [dashboard:read]
+      responses:
+        '200':
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboard'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+
+  /companies:
+    get:
+      tags: [Companies]
+      operationId: listCompanies
+      summary: List companies
+      security:
+        - oauth2: [company:read]
+      parameters:
+        - name: q
+          in: query
+          description: Name search
+          schema:
+            type: string
+            maxLength: 150
+        - name: partner
+          in: query
+          description: Only partner (true) or non-partner (false) companies
+          schema:
+            type: boolean
+        - $ref: './partner-api.yaml#/components/parameters/Page'
+        - $ref: './partner-api.yaml#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Companies
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, page, pageSize]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminCompany'
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  pageSize:
+                    type: integer
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+    post:
+      tags: [Companies]
+      operationId: createCompany
+      summary: Create a company record
+      security:
+        - oauth2: [company:onboard]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyCreate'
+      responses:
+        '201':
+          description: Created
+          headers:
+            ETag:
+              $ref: './partner-api.yaml#/components/headers/ETag'
+            Location:
+              $ref: './partner-api.yaml#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCompany'
+        '400':
+          $ref: './partner-api.yaml#/components/responses/ValidationFailed'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '409':
+          $ref: './partner-api.yaml#/components/responses/Conflict'
+  /companies/{companyId}:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+    get:
+      tags: [Companies]
+      operationId: getCompanyAdmin
+      summary: Get any company
+      security:
+        - oauth2: [company:read]
+      responses:
+        '200':
+          description: Company
+          headers:
+            ETag:
+              $ref: './partner-api.yaml#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCompany'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+    patch:
+      tags: [Companies]
+      operationId: updateCompanyAdmin
+      summary: Edit any company, including name (override)
+      security:
+        - oauth2: [company:write]
+      parameters:
+        - $ref: './partner-api.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/CompanyAdminUpdate'
+      responses:
+        '200':
+          description: Updated
+          headers:
+            ETag:
+              $ref: './partner-api.yaml#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCompany'
+        '400':
+          $ref: './partner-api.yaml#/components/responses/ValidationFailed'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+        '412':
+          $ref: './partner-api.yaml#/components/responses/PreconditionFailed'
+  /companies/{companyId}/logo:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+    put:
+      tags: [Companies]
+      operationId: replaceCompanyLogoAdmin
+      summary: Replace any company's logo
+      security:
+        - oauth2: [company:write]
+      requestBody:
+        $ref: './partner-api.yaml#/components/requestBodies/LogoUpload'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCompany'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+        '413':
+          $ref: './partner-api.yaml#/components/responses/FileTooLarge'
+        '415':
+          $ref: './partner-api.yaml#/components/responses/UnsupportedFileType'
+  /companies/{companyId}/partner-organization:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+    post:
+      tags: [Companies]
+      operationId: createPartnerOrganization
+      summary: Create and link the IAM sub-organization (makes the company a partner)
+      security:
+        - oauth2: [company:onboard]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                emailDomains:
+                  type: array
+                  description: Domains used for organization discovery at partner login
+                  items:
+                    type: string
+                    examples: [brightpath.co.uk]
+      responses:
+        '201':
+          description: Organization linked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCompany'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+        '409':
+          $ref: './partner-api.yaml#/components/responses/Conflict'
+  /companies/{companyId}/partner-users:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+    get:
+      tags: [Partner Users]
+      operationId: listCompanyPartnerUsers
+      summary: List a company's partner users
+      security:
+        - oauth2: [partner-user:manage]
+      responses:
+        '200':
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: './partner-api.yaml#/components/schemas/PartnerUser'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+    post:
+      tags: [Partner Users]
+      operationId: addCompanyPartnerUser
+      summary: Add a partner user by email (1:1 user-to-company)
+      security:
+        - oauth2: [partner-user:manage]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './partner-api.yaml#/components/schemas/PartnerUserInvite'
+      responses:
+        '201':
+          description: Added; invitation email sent
+          content:
+            application/json:
+              schema:
+                $ref: './partner-api.yaml#/components/schemas/PartnerUser'
+        '400':
+          $ref: './partner-api.yaml#/components/responses/ValidationFailed'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+        '409':
+          $ref: './partner-api.yaml#/components/responses/Conflict'
+  /companies/{companyId}/partner-users/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+      - $ref: './partner-api.yaml#/components/parameters/UserId'
+    delete:
+      tags: [Partner Users]
+      operationId: revokeCompanyPartnerUser
+      summary: Revoke a partner user (company and jobs remain)
+      security:
+        - oauth2: [partner-user:manage]
+      responses:
+        '204':
+          description: Revoked; IAM sessions revoked
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+
+  /jobs:
+    get:
+      tags: [Jobs]
+      operationId: listAdminJobs
+      summary: List all jobs across companies
+      security:
+        - oauth2: [job:read]
+      parameters:
+        - name: companyId
+          in: query
+          description: Filter by company
+          schema:
+            $ref: './partner-api.yaml#/components/schemas/Id'
+        - name: source
+          in: query
+          description: Who created the job
+          schema:
+            type: string
+            enum: [partner, admin]
+        - name: missingTags
+          in: query
+          description: Only jobs missing one or more required tags
+          schema:
+            type: boolean
+        - name: expiringWithinDays
+          in: query
+          description: Only active jobs expiring within N days
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 90
+        - $ref: './partner-api.yaml#/components/parameters/JobStatusFilter'
+        - $ref: './partner-api.yaml#/components/parameters/Q'
+        - $ref: './partner-api.yaml#/components/parameters/JobSort'
+        - $ref: './partner-api.yaml#/components/parameters/Page'
+        - $ref: './partner-api.yaml#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Job rows
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, page, pageSize]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminJobRow'
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  pageSize:
+                    type: integer
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+    post:
+      tags: [Jobs]
+      operationId: createAdminJob
+      summary: Create a draft job for any company
+      security:
+        - oauth2: [job:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: './partner-api.yaml#/components/schemas/JobCreate'
+                - type: object
+                  required: [companyId]
+                  properties:
+                    companyId:
+                      $ref: './partner-api.yaml#/components/schemas/Id'
+      responses:
+        '201':
+          description: Draft created
+          headers:
+            ETag:
+              $ref: './partner-api.yaml#/components/headers/ETag'
+            Location:
+              $ref: './partner-api.yaml#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminJob'
+        '400':
+          $ref: './partner-api.yaml#/components/responses/ValidationFailed'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+  /jobs/{jobId}:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/JobId'
+    get:
+      tags: [Jobs]
+      operationId: getAdminJob
+      summary: Get any job
+      security:
+        - oauth2: [job:read]
+      responses:
+        '200':
+          description: Job
+          headers:
+            ETag:
+              $ref: './partner-api.yaml#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminJob'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+    patch:
+      tags: [Jobs]
+      operationId: updateAdminJob
+      summary: Edit any job (override is audit-logged)
+      security:
+        - oauth2: [job:write]
+      parameters:
+        - $ref: './partner-api.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: './partner-api.yaml#/components/schemas/JobUpdate'
+      responses:
+        '200':
+          description: Updated job
+          headers:
+            ETag:
+              $ref: './partner-api.yaml#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminJob'
+        '400':
+          $ref: './partner-api.yaml#/components/responses/ValidationFailed'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+        '412':
+          $ref: './partner-api.yaml#/components/responses/PreconditionFailed'
+  /jobs/{jobId}/publish:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/JobId'
+    post:
+      tags: [Jobs]
+      operationId: publishAdminJob
+      summary: Publish any draft
+      security:
+        - oauth2: [job:write]
+      parameters:
+        - $ref: './partner-api.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: './partner-api.yaml#/components/schemas/ExpiryRequest'
+      responses:
+        '200':
+          description: Active
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminJob'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+        '412':
+          $ref: './partner-api.yaml#/components/responses/PreconditionFailed'
+        '422':
+          $ref: './partner-api.yaml#/components/responses/PublishRequirementsNotMet'
+  /jobs/{jobId}/take-down:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/JobId'
+    post:
+      tags: [Jobs]
+      operationId: takeDownAdminJob
+      summary: Take down any job immediately
+      security:
+        - oauth2: [job:takedown]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: './partner-api.yaml#/components/schemas/TakeDownRequest'
+      responses:
+        '200':
+          description: Taken down
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminJob'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+        '409':
+          $ref: './partner-api.yaml#/components/responses/Conflict'
+  /jobs/{jobId}/reinstate:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/JobId'
+    post:
+      tags: [Jobs]
+      operationId: reinstateAdminJob
+      summary: Reinstate any expired or taken-down job
+      security:
+        - oauth2: [job:reinstate]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: './partner-api.yaml#/components/schemas/ExpiryRequest'
+      responses:
+        '200':
+          description: Active again
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminJob'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+        '409':
+          $ref: './partner-api.yaml#/components/responses/Conflict'
+  /jobs/{jobId}/applications:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/JobId'
+    get:
+      tags: [Applications]
+      operationId: listAdminJobApplications
+      summary: Applicants for any job (any status)
+      description: '`otherApplicationsCount` spans all companies.'
+      security:
+        - oauth2: [application:read]
+      parameters:
+        - $ref: './partner-api.yaml#/components/parameters/ApplicationStatusFilter'
+        - $ref: './partner-api.yaml#/components/parameters/ApplicationSort'
+        - $ref: './partner-api.yaml#/components/parameters/Page'
+        - $ref: './partner-api.yaml#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Applicant rows
+          content:
+            application/json:
+              schema:
+                $ref: './partner-api.yaml#/components/schemas/ApplicationRowPage'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+  /jobs/{jobId}/applications/cvs.zip:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/JobId'
+    get:
+      tags: [Applications]
+      operationId: downloadAdminJobCvsZip
+      summary: Download all CVs for a job as a streamed ZIP
+      security:
+        - oauth2: [cv:download-all]
+      responses:
+        '200':
+          $ref: './partner-api.yaml#/components/responses/ZipStream'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+
+  /applications/{applicationId}:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/ApplicationId'
+    get:
+      tags: [Applications]
+      operationId: getAdminApplication
+      summary: Application detail with status history
+      security:
+        - oauth2: [application:read]
+      responses:
+        '200':
+          description: Application
+          content:
+            application/json:
+              schema:
+                $ref: './partner-api.yaml#/components/schemas/ApplicationDetail'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+  /applications/{applicationId}/status:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/ApplicationId'
+    put:
+      tags: [Applications]
+      operationId: setAdminApplicationStatus
+      summary: Change application status (immediate, audited)
+      security:
+        - oauth2: [application:status]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './partner-api.yaml#/components/schemas/StatusChange'
+      responses:
+        '200':
+          description: Updated row
+          content:
+            application/json:
+              schema:
+                $ref: './partner-api.yaml#/components/schemas/ApplicationRow'
+        '400':
+          $ref: './partner-api.yaml#/components/responses/ValidationFailed'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+  /applications/{applicationId}/cv:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/ApplicationId'
+    get:
+      tags: [Applications]
+      operationId: getAdminApplicationCv
+      summary: Pre-signed download URL for the CV used in this application
+      security:
+        - oauth2: [cv:download]
+      responses:
+        '200':
+          $ref: './partner-api.yaml#/components/responses/Download'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+  /applications/{applicationId}/notes:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/ApplicationId'
+    get:
+      tags: [Notes]
+      operationId: listAdminApplicationNotes
+      summary: Application-level notes (oldest first)
+      security:
+        - oauth2: [note:read]
+      responses:
+        '200':
+          $ref: './partner-api.yaml#/components/responses/NoteList'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+    post:
+      tags: [Notes]
+      operationId: addAdminApplicationNote
+      summary: Add an application-level note (append-only)
+      security:
+        - oauth2: [note:write]
+      requestBody:
+        $ref: './partner-api.yaml#/components/requestBodies/NoteCreate'
+      responses:
+        '201':
+          $ref: './partner-api.yaml#/components/responses/NoteCreated'
+        '400':
+          $ref: './partner-api.yaml#/components/responses/ValidationFailed'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+
+  /applicants/{applicantId}/applications:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/ApplicantId'
+    get:
+      tags: [Applicants]
+      operationId: listApplicantApplicationsAdmin
+      summary: Cross-job popover — every application by this person across all companies
+      security:
+        - oauth2: [application:read]
+      responses:
+        '200':
+          description: Applications, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [applicant, items]
+                properties:
+                  applicant:
+                    type: object
+                    required: [id, name]
+                    properties:
+                      id:
+                        $ref: './partner-api.yaml#/components/schemas/Id'
+                      name:
+                        type: string
+                  items:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: './partner-api.yaml#/components/schemas/ApplicantApplication'
+                        - type: object
+                          required: [companyName, cvDownloadPath]
+                          properties:
+                            cvDownloadPath:
+                              type: string
+                              description: Relative path of the CV download operation for this application
+                              examples: [/applications/01938a40-0000-7000-8000-000000000002/cv]
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+  /applicants/{applicantId}/cvs:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/ApplicantId'
+    get:
+      tags: [Applicants]
+      operationId: listApplicantCvsAdmin
+      summary: Full CV upload history with "Used for" annotations
+      security:
+        - oauth2: [application:read]
+      responses:
+        '200':
+          $ref: './partner-api.yaml#/components/responses/CvHistory'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+  /applicants/{applicantId}/cvs/{cvId}:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/ApplicantId'
+      - $ref: './partner-api.yaml#/components/parameters/CvId'
+    get:
+      tags: [Applicants]
+      operationId: getApplicantCvAdmin
+      summary: Pre-signed download URL for any CV in the history
+      security:
+        - oauth2: [cv:download]
+      responses:
+        '200':
+          $ref: './partner-api.yaml#/components/responses/Download'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+  /applicants/{applicantId}/notes:
+    parameters:
+      - $ref: './partner-api.yaml#/components/parameters/ApplicantId'
+    get:
+      tags: [Notes]
+      operationId: listApplicantNotesAdmin
+      summary: All applicant-level notes (admin and every company)
+      security:
+        - oauth2: [note:read]
+      responses:
+        '200':
+          $ref: './partner-api.yaml#/components/responses/NoteList'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+    post:
+      tags: [Notes]
+      operationId: addApplicantNoteAdmin
+      summary: Add an admin-only applicant note
+      security:
+        - oauth2: [note:write]
+      requestBody:
+        $ref: './partner-api.yaml#/components/requestBodies/NoteCreate'
+      responses:
+        '201':
+          $ref: './partner-api.yaml#/components/responses/NoteCreated'
+        '400':
+          $ref: './partner-api.yaml#/components/responses/ValidationFailed'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+
+  /reference/{group}:
+    parameters:
+      - $ref: '#/components/parameters/RefGroup'
+    get:
+      tags: [Reference Data]
+      operationId: listReferenceValues
+      summary: List reference values (including retired)
+      security:
+        - oauth2: [job:read]
+      responses:
+        '200':
+          description: Values
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReferenceValue'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+    post:
+      tags: [Reference Data]
+      operationId: createReferenceValue
+      summary: Add a reference value
+      security:
+        - oauth2: [job:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferenceValue'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceValue'
+        '400':
+          $ref: './partner-api.yaml#/components/responses/ValidationFailed'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '409':
+          $ref: './partner-api.yaml#/components/responses/Conflict'
+  /reference/{group}/{code}:
+    parameters:
+      - $ref: '#/components/parameters/RefGroup'
+      - name: code
+        in: path
+        required: true
+        description: Value code
+        schema:
+          $ref: './partner-api.yaml#/components/schemas/Code'
+    patch:
+      tags: [Reference Data]
+      operationId: updateReferenceValue
+      summary: Rename, reorder or retire a value (never deleted)
+      security:
+        - oauth2: [job:write]
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                label:
+                  type: string
+                  maxLength: 80
+                sortOrder:
+                  type: integer
+                isActive:
+                  type: boolean
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceValue'
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './partner-api.yaml#/components/responses/NotFound'
+
+  /audit-events:
+    get:
+      tags: [Audit]
+      operationId: listAuditEvents
+      summary: Search the audit trail
+      security:
+        - oauth2: [audit:read]
+      parameters:
+        - name: actorId
+          in: query
+          description: Filter by actor
+          schema:
+            $ref: './partner-api.yaml#/components/schemas/Id'
+        - name: companyId
+          in: query
+          description: Filter by company
+          schema:
+            $ref: './partner-api.yaml#/components/schemas/Id'
+        - name: action
+          in: query
+          description: Action prefix, e.g. `cv.` or `job.override_edit`
+          schema:
+            type: string
+            maxLength: 60
+        - name: from
+          in: query
+          description: Start (inclusive)
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: End (exclusive)
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          description: Page size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: cursor
+          in: query
+          description: Opaque cursor
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Events, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditEvent'
+                  nextCursor:
+                    type: [string, 'null']
+        '401':
+          $ref: './partner-api.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './partner-api.yaml#/components/responses/Forbidden'
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: WSO2 Identity Server / Asgardeo root organization. Password + TOTP/SMS OTP or magic link. Authorization Code + PKCE.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.awesomejobs.example/oauth2/authorize
+          tokenUrl: https://login.awesomejobs.example/oauth2/token
+          refreshUrl: https://login.awesomejobs.example/oauth2/token
+          scopes:
+            dashboard:read: View platform dashboard
+            job:read: List and view all jobs
+            job:write: Create and edit any job; manage reference data
+            job:takedown: Take down any job
+            job:reinstate: Reinstate any job
+            application:read: View applicants and cross-job history
+            application:status: Change application status
+            note:read: Read notes
+            note:write: Add notes
+            cv:download: Download a single CV
+            cv:download-all: Download all CVs for a job
+            company:read: View companies
+            company:write: Edit any company (including name)
+            company:onboard: Create companies and link IAM organizations
+            partner-user:manage: Manage partner users for any company
+            audit:read: Read the audit trail
+
+  parameters:
+    CompanyId:
+      name: companyId
+      in: path
+      required: true
+      description: Company id
+      schema:
+        $ref: './partner-api.yaml#/components/schemas/Id'
+    RefGroup:
+      name: group
+      in: path
+      required: true
+      description: Reference data group
+      schema:
+        type: string
+        enum: [categories, types, levels]
+
+  schemas:
+    AdminCompany:
+      allOf:
+        - $ref: './partner-api.yaml#/components/schemas/Company'
+        - type: object
+          required: [isPartner, status, activeJobCount, partnerUserCount, createdAt]
+          properties:
+            slug:
+              type: string
+            isPartner:
+              type: boolean
+            iamOrganizationId:
+              type: [string, 'null']
+            status:
+              type: string
+              enum: [active, suspended]
+            activeJobCount:
+              type: integer
+            partnerUserCount:
+              type: integer
+            createdAt:
+              type: string
+              format: date-time
+    CompanyCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        websiteUrl:
+          type: [string, 'null']
+          format: uri
+          pattern: '^https://'
+    CompanyAdminUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        websiteUrl:
+          type: [string, 'null']
+          format: uri
+          pattern: '^https://'
+        status:
+          type: string
+          enum: [active, suspended]
+    AdminJobRow:
+      allOf:
+        - $ref: './partner-api.yaml#/components/schemas/JobRow'
+        - type: object
+          required: [company, source]
+          properties:
+            company:
+              $ref: '#/components/schemas/CompanyRef'
+            source:
+              type: string
+              enum: [partner, admin]
+    AdminJob:
+      allOf:
+        - $ref: './partner-api.yaml#/components/schemas/Job'
+        - type: object
+          required: [company, source, override]
+          properties:
+            company:
+              $ref: '#/components/schemas/CompanyRef'
+            source:
+              type: string
+              enum: [partner, admin]
+            createdByPartnerUserId:
+              oneOf:
+                - $ref: './partner-api.yaml#/components/schemas/Id'
+                - type: 'null'
+              description: Admin reporting only — never exposed on the public API
+            override:
+              type: boolean
+              description: True when an admin is acting on a partner-posted job
+    CompanyRef:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          $ref: './partner-api.yaml#/components/schemas/Id'
+        name:
+          type: string
+    AdminDashboard:
+      type: object
+      required: [counts, byCompany]
+      properties:
+        counts:
+          type: object
+          required: [activeJobs, expiringIn7Days, draftsMissingTags, applicationsToday, partnerCompanies]
+          properties:
+            activeJobs:
+              type: integer
+            expiringIn7Days:
+              type: integer
+            draftsMissingTags:
+              type: integer
+            applicationsToday:
+              type: integer
+            partnerCompanies:
+              type: integer
+        byCompany:
+          type: array
+          items:
+            type: object
+            required: [company, activeJobs, applicantsNew, applicantsTotal]
+            properties:
+              company:
+                $ref: '#/components/schemas/CompanyRef'
+              activeJobs:
+                type: integer
+              applicantsNew:
+                type: integer
+              applicantsTotal:
+                type: integer
+    ReferenceValue:
+      type: object
+      required: [code, label]
+      properties:
+        code:
+          $ref: './partner-api.yaml#/components/schemas/Code'
+        label:
+          type: string
+          maxLength: 80
+        sortOrder:
+          type: integer
+        isActive:
+          type: boolean
+          default: true
+    AuditEvent:
+      type: object
+      required: [id, occurredAt, actor, action, entityType]
+      properties:
+        id:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        actor:
+          $ref: './partner-api.yaml#/components/schemas/Actor'
+        companyId:
+          oneOf:
+            - $ref: './partner-api.yaml#/components/schemas/Id'
+            - type: 'null'
+        action:
+          type: string
+          examples: [job.override_edit]
+        entityType:
+          type: string
+        entityId:
+          type: [string, 'null']
+        metadata:
+          type: object
+          additionalProperties: true
+        requestId:
+          type: [string, 'null']

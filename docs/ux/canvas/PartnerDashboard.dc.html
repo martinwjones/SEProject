@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Partner dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2448C2;text-decoration:none}a:hover{color:#1A3591}
+button{font-family:inherit}
+.nav:hover{background:#F2F4F7}
+.tr:hover{background:#FCFCFD}
+.ib:hover{background:#F2F4F7}
+th{font-weight:600}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #101828; min-height: 100vh; background: #F6F7F9; display: flex; flex-wrap: wrap">
+
+  <nav aria-label="Partner portal" style="flex: 1 1 232px; max-width: 248px; background: #FFFFFF; border-right: 1px solid #E4E7EC; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px">
+      <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 9px; background: #F4EBFF; color: #5B2BB5; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">BP</span>
+      <div><p style="margin: 0; font-size: 14px; font-weight: 700">BrightPath BPO</p><p style="margin: 0; font-size: 12px; color: #667085">Partner portal</p></div>
+    </div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <a href="{{n.href}}" class="nav" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: {{n.weight}}; color: {{n.fg}}; background: {{n.bg}}">{{n.label}}</a>
+    </sc-for>
+    <div style="margin-top: auto; padding: 14px 8px 0; border-top: 1px solid #F2F4F7; display: flex; align-items: center; gap: 10px">
+      <span style="width: 32px; height: 32px; border-radius: 50%; background: #E6F4F1; color: #0F5E57; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{userIni}}</span>
+      <div><p style="margin: 0; font-size: 13px; font-weight: 600">{{userName}}</p><p style="margin: 0; font-size: 12px; color: #667085">{{roleLabel}}</p></div>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 28px 32px 48px; box-sizing: border-box">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px">
+      <div><h1 style="margin: 0 0 4px; font-size: 24px; font-weight: 700">Good morning, {{firstName}}</h1><p style="margin: 0; font-size: 14px; color: #475467">Here's how BrightPath's hiring is going today.</p></div>
+      <a href="PartnerJobEditor.dc.html" style="height: 42px; padding: 0 16px; border-radius: 10px; background: #2448C2; color: #FFFFFF; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Post a job</a>
+    </div>
+
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px dashed #D0D5DD; border-radius: 16px; padding: 56px 24px; text-align: center">
+        <p style="margin: 0 0 6px; font-size: 18px; font-weight: 600">No jobs posted yet.</p>
+        <p style="margin: 0 0 18px; font-size: 14px; color: #475467">Create your first job listing — it goes live on the public board as soon as you publish.</p>
+        <a href="PartnerJobEditor.dc.html" style="height: 44px; padding: 0 18px; border-radius: 10px; background: #2448C2; color: #FFFFFF; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center">Create your first job listing</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{hasJobs}}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px">
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px 20px"><p style="margin: 0 0 8px; font-size: 13px; color: #475467; font-weight: 500">Active jobs</p><p style="margin: 0; font-size: 30px; font-weight: 700">6</p><p style="margin: 4px 0 0; font-size: 12px; color: #B54708">2 expire this week</p></div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px 20px"><p style="margin: 0 0 8px; font-size: 13px; color: #475467; font-weight: 500">Drafts</p><p style="margin: 0; font-size: 30px; font-weight: 700">2</p><p style="margin: 4px 0 0; font-size: 12px; color: #667085">1 missing tags</p></div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px 20px"><p style="margin: 0 0 8px; font-size: 13px; color: #475467; font-weight: 500">Expired / taken down</p><p style="margin: 0; font-size: 30px; font-weight: 700">3</p><p style="margin: 4px 0 0; font-size: 12px; color: #667085">Hidden from the public board</p></div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px 20px"><p style="margin: 0 0 8px; font-size: 13px; color: #475467; font-weight: 500">Applicants</p><p style="margin: 0; font-size: 30px; font-weight: 700">148</p><p style="margin: 4px 0 0; font-size: 12px; color: #146C2E; font-weight: 600">23 new to review</p></div>
+      </div>
+
+      <section aria-labelledby="jobs-h" style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #F2F4F7">
+          <h2 id="jobs-h" style="margin: 0; font-size: 16px">Your jobs</h2>
+          <div role="tablist" aria-label="Filter by status" style="display: flex; gap: 4px; background: #F2F4F7; border-radius: 10px; padding: 3px">
+            <sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+              <button type="button" role="tab" aria-selected="{{f.on}}" onClick="{{f.pick}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; background: {{f.bg}}; color: {{f.fg}}; box-shadow: {{f.shadow}}">{{f.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 760px">
+            <thead><tr style="text-align: left; color: #475467; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; background: #FCFCFD">
+              <th scope="col" style="padding: 10px 20px">Job</th><th scope="col" style="padding: 10px 12px">Status</th><th scope="col" style="padding: 10px 12px">Posted</th><th scope="col" style="padding: 10px 12px">Expires</th><th scope="col" style="padding: 10px 12px">Applicants</th><th scope="col" style="padding: 10px 20px; text-align: right">Actions</th></tr></thead>
+            <tbody>
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+                <tr class="tr" style="border-top: 1px solid #F2F4F7">
+                  <td style="padding: 14px 20px"><a href="PartnerJobEditor.dc.html" style="font-weight: 600; color: #101828">{{r.title}}</a><div style="font-size: 12px; color: #667085; margin-top: 2px">{{r.meta}}</div></td>
+                  <td style="padding: 14px 12px"><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{r.sBg}}; color: {{r.sFg}}">{{r.status}}</span></td>
+                  <td style="padding: 14px 12px; color: #475467; white-space: nowrap">{{r.posted}}</td>
+                  <td style="padding: 14px 12px; white-space: nowrap; color: {{r.expFg}}">{{r.expires}}</td>
+                  <td style="padding: 14px 12px; white-space: nowrap"><a href="PartnerApplicants.dc.html" style="font-weight: 600"><span style="color: #146C2E">{{r.newApps}} new</span> <span style="color: #667085; font-weight: 500">/ {{r.total}} total</span></a></td>
+                  <td style="padding: 14px 20px; text-align: right; white-space: nowrap">
+                    <a href="PartnerJobEditor.dc.html" class="ib" style="display: inline-flex; height: 32px; padding: 0 10px; align-items: center; border-radius: 6px; font-size: 13px; font-weight: 600; color: #344054">Edit</a>
+                    <sc-if value="{{r.canTakeDown}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{r.act}}" class="ib" style="height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font-size: 13px; font-weight: 600; color: #B42318; cursor: pointer">Take down</button></sc-if>
+                    <sc-if value="{{r.canReinstate}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{r.act}}" class="ib" style="height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font-size: 13px; font-weight: 600; color: #2448C2; cursor: pointer">Reinstate</button></sc-if>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <sc-if value="{{isRecruiter}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 12px 4px 0; font-size: 13px; color: #667085">Taking down or reinstating a job is done by your Partner Admin, Nadeeka Wijesinghe.</p>
+      </sc-if>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{confirm}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: rgba(16,24,40,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="td-h" style="width: 100%; max-width: 420px; background: #FFFFFF; border-radius: 16px; padding: 24px; box-shadow: 0 20px 48px rgba(16,24,40,.2)">
+        <h2 id="td-h" style="margin: 0 0 8px; font-size: 18px">{{confirmTitle}}</h2>
+        <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.55; color: #475467">{{confirmBody}}</p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px">
+          <button type="button" onClick="{{cancel}}" style="height: 40px; padding: 0 16px; border: 1px solid #D0D5DD; border-radius: 8px; background: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer">Cancel</button>
+          <button type="button" onClick="{{doIt}}" style="height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: {{confirmBg}}; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer">{{confirmCta}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["Partner Admin","Partner Recruiter"],"default":"Partner Admin","section":"Persona"},"newPartner":{"editor":"boolean","default":false,"section":"State"},"$preview":{"width":1440,"height":900}}'>
+const ST={active:['Active','#E7F6EC','#146C2E'],draft:['Draft','#F2F4F7','#344054'],expired:['Expired','#FFF6E5','#8A5300'],taken_down:['Taken down','#FDECEC','#B42318']};
+const ROWS=[
+{id:1,title:'Customer Success Associate',meta:'Manchester · Full-time · Junior',status:'active',posted:'1 Dec 2026',expires:'in 54 days',newApps:9,total:41},
+{id:2,title:'Team Lead, Customer Operations',meta:'Manchester · Full-time · Lead',status:'active',posted:'12 Oct 2026',expires:'in 4 days',warn:true,newApps:2,total:27},
+{id:3,title:'HR Business Partner',meta:'London · Full-time · Lead',status:'active',posted:'1 Dec 2026',expires:'in 54 days',newApps:5,total:18},
+{id:4,title:'Backend Engineer (Node.js)',meta:'London · Contract · Senior',status:'active',posted:'20 Nov 2026',expires:'in 43 days',newApps:4,total:22},
+{id:5,title:'Payroll Specialist',meta:'Untagged — add a level to publish',status:'draft',posted:'—',expires:'—',newApps:0,total:0},
+{id:6,title:'Night Shift Agent (Spanish)',meta:'Manchester · Part-time · Junior',status:'taken_down',posted:'2 Sep 2026',expires:'—',newApps:0,total:31},
+{id:7,title:'Quality Analyst',meta:'Manchester · Full-time · Mid-level',status:'expired',posted:'1 Sep 2026',expires:'30 Oct 2026',newApps:0,total:9}];
+const NAV=[['Dashboard','PartnerDashboard.dc.html',true],['Jobs','PartnerDashboard.dc.html',true],['Applicants','PartnerApplicants.dc.html',true],['Search applicants (AI)','PartnerAISearch.dc.html',true],['Company profile','PartnerDashboard.dc.html',false],['Team & roles','PartnerDashboard.dc.html',false],['Sign-in settings','PartnerDashboard.dc.html',false]];
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={filter:'all',over:{},confirm:null};}
+  renderVals(){const s=this.state,admin=(this.props.role??'Partner Admin')==='Partner Admin';
+    const rows=ROWS.map(r=>Object.assign({},r,{status:s.over[r.id]||r.status})).filter(r=>s.filter==='all'||r.status===s.filter||(s.filter==='closed'&&(r.status==='expired'||r.status==='taken_down')))
+      .map(r=>{const st=ST[r.status];return Object.assign({},r,{status:st[0],sBg:st[1],sFg:st[2],expFg:r.warn?'#B54708':'#475467',
+        canTakeDown:admin&&r.status==='active',canReinstate:admin&&(r.status==='expired'||r.status==='taken_down'),
+        act:()=>this.setState({confirm:{id:r.id,title:r.title,kind:r.status==='active'?'down':'up'}})});});
+    const c=s.confirm;
+    return{rows,isRecruiter:!admin,isEmpty:!!this.props.newPartner,hasJobs:!this.props.newPartner,
+      firstName:admin?'Nadeeka':'James',userName:admin?'Nadeeka Wijesinghe':'James Carter',userIni:admin?'NW':'JC',roleLabel:admin?'Partner Admin':'Partner Recruiter',
+      nav:NAV.filter(n=>admin||n[2]).map((n,i)=>({label:n[0],href:n[1],fg:i===0?'#1A3591':'#344054',bg:i===0?'#EEF2FF':'transparent',weight:i===0?'600':'500'})),
+      filters:[['all','All'],['active','Active'],['draft','Drafts'],['closed','Expired & taken down']].map(([k,l])=>({label:l,on:s.filter===k,bg:s.filter===k?'#FFFFFF':'transparent',fg:s.filter===k?'#101828':'#475467',shadow:s.filter===k?'0 1px 2px rgba(16,24,40,.08)':'none',pick:()=>this.setState({filter:k})})),
+      confirm:!!c,confirmTitle:c?(c.kind==='down'?'Take down “'+c.title+'”?':'Reinstate “'+c.title+'”?'):'',
+      confirmBody:c?(c.kind==='down'?'It disappears from the public board immediately. Applicants and notes are kept, and you can reinstate it later.':'It goes live again straight away, with a new expiry date 60 days from today.'):'',
+      confirmCta:c?(c.kind==='down'?'Take down':'Reinstate'):'',confirmBg:c&&c.kind==='down'?'#D92D20':'#2448C2',
+      cancel:()=>this.setState({confirm:null}),doIt:()=>this.setState({over:Object.assign({},s.over,{[c.id]:c.kind==='down'?'taken_down':'active'}),confirm:null})};}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create or edit a job</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2448C2;text-decoration:none}
+button,select,input{font-family:inherit}
+.f:focus{outline:2px solid #2448C2;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #101828; min-height: 100vh; background: #F6F7F9">
+  <div style="position: sticky; top: 0; z-index: 4; background: #FFFFFF; border-bottom: 1px solid #E4E7EC">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <a href="PartnerDashboard.dc.html" aria-label="Back to dashboard" style="width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#344054" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+        <div><p style="margin: 0; font-size: 12px; color: #667085">BrightPath BPO · New job</p><p style="margin: 0; font-size: 16px; font-weight: 600">{{titleOrPlaceholder}}</p></div>
+        <span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{statusBg}}; color: {{statusFg}}">{{statusLabel}}</span>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <span style="font-size: 12px; color: #667085">Draft saved 10:42</span>
+        <button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 8px; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #344054; cursor: pointer">Save draft</button>
+        <button type="button" onClick="{{publish}}" disabled="{{notReady}}" style="height: 40px; padding: 0 16px; border: 0; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: {{pubBg}}; color: {{pubFg}}">{{pubLabel}}</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 64px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <form style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 16px">Basics</h2>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Job title
+          <input class="f" value="{{title}}" onInput="{{setTitle}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+        <fieldset style="border: 0; padding: 0; margin: 0"><legend style="font-size: 14px; font-weight: 500; margin-bottom: 8px">Work arrangement</legend>
+          <div style="display: inline-flex; background: #F2F4F7; border-radius: 10px; padding: 3px; gap: 2px">
+            <sc-for list="{{works}}" as="w" hint-placeholder-count="3"><button type="button" onClick="{{w.pick}}" aria-pressed="{{w.on}}" style="height: 36px; padding: 0 16px; border: 0; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: {{w.bg}}; color: {{w.fg}}; box-shadow: {{w.shadow}}">{{w.label}}</button></sc-for>
+          </div>
+        </fieldset>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+          <label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500"><span style="display: flex; align-items: baseline; gap: 6px; min-height: 20px">Country <span style="color: #667085; font-weight: 400; font-size: 12px">Required</span></span>
+            <select class="f" value="{{country}}" onChange="{{setCountry}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 10px; font-size: 15px; background: #fff">
+              <sc-for list="{{countries}}" as="c" hint-placeholder-count="5"><option value="{{c.code}}">{{c.name}}</option></sc-for>
+            </select></label>
+          <label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500"><span style="display: flex; align-items: baseline; gap: 6px; min-height: 20px">City <span style="color: #667085; font-weight: 400; font-size: 12px">{{cityHint}}</span></span><input class="f" value="{{city}}" onInput="{{setCity}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+          <label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500"><span style="display: flex; align-items: baseline; gap: 6px; min-height: 20px">Region <span style="color: #667085; font-weight: 400; font-size: 12px">Optional</span></span><input class="f" value="{{region}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+        </div>
+        <sc-if value="{{isRemote}}" hint-placeholder-val="{{ false }}">
+          <fieldset style="border: 1px solid #E4E7EC; border-radius: 10px; padding: 14px 16px 16px; margin: 0; display: flex; flex-direction: column; gap: 10px">
+            <legend style="font-size: 14px; font-weight: 600; padding: 0 6px">Who can apply? <span style="color: #B42318; font-weight: 600; font-size: 13px">{{scopeMissing}}</span></legend>
+            <sc-for list="{{scopes}}" as="sc" hint-placeholder-count="3">
+              <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer"><input type="radio" name="scope" checked="{{sc.on}}" onChange="{{sc.pick}}" style="margin: 0; width: 18px; height: 18px; accent-color: #2448C2">{{sc.label}}</label>
+            </sc-for>
+            <sc-if value="{{scopeCountries}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-left: 28px">
+                <sc-for list="{{eligible}}" as="e" hint-placeholder-count="4"><button type="button" onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer; border: {{e.border}}; background: {{e.bg}}; color: {{e.fg}}">{{e.name}}</button></sc-for>
+              </div>
+            </sc-if>
+            <p style="margin: 0; font-size: 12px; color: #667085">Seekers searching in these countries will see this job.</p>
+          </fieldset>
+        </sc-if>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+          <label style="flex: 1 1 120px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Salary from <span style="color: #667085; font-weight: 400; font-size: 12px">Optional — pay gets more applicants</span><input class="f" value="{{salFrom}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+          <label style="flex: 1 1 120px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">to<input class="f" value="{{salTo}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+          <label style="flex: 0 1 150px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Currency <span style="color: #667085; font-weight: 400; font-size: 12px">{{currencyHint}}</span>
+            <select class="f" value="{{currency}}" onChange="{{setCurrency}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 10px; font-size: 15px; background: #fff">
+              <sc-for list="{{currencies}}" as="cu" hint-placeholder-count="5"><option value="{{cu}}">{{cu}}</option></sc-for>
+            </select></label>
+          <label style="flex: 0 1 130px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Per<select class="f" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 10px; font-size: 15px; background: #fff"><option>Year</option><option>Month</option><option>Hour</option></select></label>
+        </div>
+      </section>
+
+      <section style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+        <div><h2 style="margin: 0 0 2px; font-size: 16px">Tags</h2><p style="margin: 0; font-size: 13px; color: #475467">All three are required to publish. They power the filters seekers use.</p></div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Category
+          <select class="f" style="height: 44px; max-width: 320px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 10px; font-size: 15px; background: #fff"><option>BPO/Outsourcing</option><option>Engineering</option><option>Sales</option><option>Operations</option><option>HR</option></select></label>
+        <sc-for list="{{tagGroups}}" as="g" hint-placeholder-count="2">
+          <fieldset style="border: 0; padding: 0; margin: 0"><legend style="font-size: 14px; font-weight: 500; margin-bottom: 8px">{{g.label}} <sc-if value="{{g.missing}}" hint-placeholder-val="{{ false }}"><span style="color: #B42318; font-weight: 600; font-size: 13px">· Required to publish</span></sc-if></legend>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="5"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; cursor: pointer; border: {{o.border}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for>
+            </div>
+          </fieldset>
+        </sc-for>
+      </section>
+
+      <section style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 20px 24px">
+        <h2 style="margin: 0 0 12px; font-size: 16px">Description</h2>
+        <div style="border: 1px solid #D0D5DD; border-radius: 10px; padding: 16px 18px; font-size: 15px; line-height: 1.6; color: #344054; min-height: 220px">
+          <p style="margin: 0 0 4px; font-size: 12px; color: #98A2B3">Type “/” for headings, lists and quotes</p>
+          <h3 style="margin: 8px 0 6px; font-size: 16px; color: #101828">About the role</h3>
+          <p style="margin: 0 0 12px">Join our Manchester customer success team supporting a leading UK energy supplier. Full training provided.</p>
+          <h3 style="margin: 0 0 6px; font-size: 16px; color: #101828">What you'll do</h3>
+          <ul style="margin: 0; padding-left: 20px"><li>Handle customer calls and chats with care</li><li>Resolve billing queries on first contact</li><li style="color: #98A2B3">|</li></ul>
+        </div>
+      </section>
+
+      <section style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end">
+        <label style="flex: 0 1 240px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Expiry date
+          <input class="f" type="date" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+        <p style="flex: 1 1 260px; margin: 0 0 10px; font-size: 13px; color: #475467">Leave empty and it expires <strong>60 days after publishing</strong> (5 Feb 2027). Expired jobs leave the public board automatically.</p>
+      </section>
+    </form>
+
+    <aside style="flex: 1 1 280px; max-width: 340px; position: sticky; top: 88px; display: flex; flex-direction: column; gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px 20px">
+        <h2 style="margin: 0 0 12px; font-size: 15px">Ready to publish?</h2>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{checks}}" as="c" hint-placeholder-count="5">
+            <li style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: {{c.fg}}">
+              <span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: {{c.dotBg}}; color: #fff; font-size: 12px; font-weight: 700">{{c.mark}}</span>{{c.label}}<span style="position: absolute; left: -9999px">{{c.sr}}</span></li>
+          </sc-for>
+        </ul>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px 20px">
+        <p style="margin: 0 0 10px; font-size: 12px; font-weight: 600; color: #667085; text-transform: uppercase; letter-spacing: 0.05em">Preview on the job board</p>
+        <div style="border: 1px solid #E4E7EC; border-radius: 10px; padding: 14px; display: flex; gap: 12px">
+          <span aria-hidden="true" style="flex: 0 0 36px; height: 36px; border-radius: 9px; background: #F4EBFF; color: #5B2BB5; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">BP</span>
+          <div style="min-width: 0"><p style="margin: 0; font-size: 14px; font-weight: 600">{{titleOrPlaceholder}}</p><p style="margin: 2px 0 6px; font-size: 12px; color: #475467">BrightPath BPO · {{previewLoc}}</p><p style="margin: 0 0 4px; font-size: 12px; color: #344054">{{previewTags}}</p><p style="margin: 0; font-size: 12px; font-weight: 600; color: #101828">{{previewSalary}}</p></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+const TYPES=['Full-time','Part-time','Contract','Internship','Temporary'];
+const LEVELS=['Internship','Junior','Mid-level','Senior','Lead','Executive'];
+const COUNTRIES=[['GB','United Kingdom','GBP'],['SG','Singapore','SGD'],['LK','Sri Lanka','LKR'],['AU','Australia','AUD'],['MY','Malaysia','MYR'],['IN','India','INR'],['US','United States','USD']];
+const CURRENCIES=['GBP','SGD','LKR','AUD','MYR','INR','USD','EUR'];
+const NAME={};COUNTRIES.forEach(c=>NAME[c[0]]=c[1]);
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={title:'Customer Success Associate',work:'On-site',country:'GB',city:'Manchester',region:'Greater Manchester',currency:null,scope:null,elig:['GB'],type:'Full-time',level:null,published:false};}
+  chip(on){return{border:on?'1.5px solid #2448C2':'1px solid #D0D5DD',bg:on?'#EEF2FF':'#FFFFFF',fg:on?'#1A3591':'#344054'};}
+  renderVals(){const s=this.state,remote=s.work==='Remote';
+    const defCur=(COUNTRIES.find(c=>c[0]===s.country)||[])[2]||'USD',cur=s.currency||defCur;
+    const scopeOk=!remote||(s.scope&&(s.scope!=='countries'||s.elig.length>0));
+    const checks=[['Title',!!s.title.trim()],['Description',true],['Country',!!s.country],
+      remote?['Who can apply',!!scopeOk]:['City',!!s.city.trim()],['Category',true],['Job type',!!s.type],['Job level',!!s.level]];
+    const missing=checks.filter(c=>!c[1]).length,ready=missing===0;
+    const where=remote?(s.scope==='worldwide'?'Remote · anywhere':s.scope==='countries'?'Remote · '+s.elig.join(', '):'Remote · '+NAME[s.country]+' only'):[s.city,NAME[s.country]].filter(Boolean).join(', ');
+    return{title:s.title,titleOrPlaceholder:s.title.trim()||'Untitled job',setTitle:e=>this.setState({title:e.target.value}),
+      works:['On-site','Hybrid','Remote'].map(w=>{const on=s.work===w;return{label:w,on,bg:on?'#FFFFFF':'transparent',fg:on?'#101828':'#475467',shadow:on?'0 1px 2px rgba(16,24,40,.1)':'none',
+        pick:()=>this.setState(w==='Remote'?{work:w,city:'',region:''}:{work:w,city:s.city||'Manchester',region:s.region||'Greater Manchester'})};}),
+      countries:COUNTRIES.map(c=>({code:c[0],name:c[1]})),country:s.country,setCountry:e=>this.setState({country:e.target.value,elig:[e.target.value]}),
+      city:s.city,region:s.region,setCity:e=>this.setState({city:e.target.value}),cityHint:remote?'Optional for remote':'Required',
+      isRemote:remote,scopeMissing:remote&&!scopeOk?'· Required to publish':'',
+      scopes:[['country','Only people living in '+NAME[s.country]],['countries','People living in selected countries'],['worldwide','Anyone, anywhere']].map(([k,l])=>({label:l,on:s.scope===k,pick:()=>this.setState({scope:k})})),
+      scopeCountries:s.scope==='countries',
+      eligible:COUNTRIES.map(c=>{const on=s.elig.includes(c[0]);return Object.assign({name:c[1],on,pick:()=>this.setState({elig:on?s.elig.filter(x=>x!==c[0]):s.elig.concat(c[0])})},this.chip(on));}),
+      salFrom:remote&&cur==='USD'?'3,800':'24,000',salTo:remote&&cur==='USD'?'4,500':'27,000',
+      currencies:CURRENCIES,currency:cur,setCurrency:e=>this.setState({currency:e.target.value}),
+      currencyHint:cur===defCur?'From country':'Differs from country',
+      tagGroups:[{label:'Job type',missing:!s.type,opts:TYPES.map(t=>Object.assign({label:t,on:s.type===t,pick:()=>this.setState({type:t})},this.chip(s.type===t)))},
+        {label:'Job level',missing:!s.level,opts:LEVELS.map(t=>Object.assign({label:t,on:s.level===t,pick:()=>this.setState({level:t})},this.chip(s.level===t)))}],
+      checks:checks.map(([l,ok])=>({label:l,mark:ok?'✓':'!',dotBg:ok?'#12B76A':'#F04438',fg:ok?'#344054':'#B42318',sr:ok?'done':'missing'})),
+      notReady:!ready||s.published,pubBg:s.published?'#E7F6EC':(ready?'#2448C2':'#E4E7EC'),pubFg:s.published?'#146C2E':(ready?'#FFFFFF':'#667085'),
+      pubLabel:s.published?'Published ✓':(ready?'Publish job':'Publish ('+missing+' missing)'),
+      statusLabel:s.published?'Active':'Draft',statusBg:s.published?'#E7F6EC':'#F2F4F7',statusFg:s.published?'#146C2E':'#344054',
+      previewLoc:where,previewTags:['BPO/Outsourcing',s.type,s.level||'Level?'].filter(Boolean).join(' · '),
+      previewSalary:cur+' '+(remote&&cur==='USD'?'3,800–4,500':'24,000–27,000')+' / year',
+      publish:()=>{if(ready)this.setState({published:true});}};}
+}
+</script>
+</body>
+</html>

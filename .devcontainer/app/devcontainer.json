@@ -1,0 +1,45 @@
+{
+  // Awesome Job Board — default Dev Container profile (deployment.md §1.2).
+  // VS Code: "Dev Containers: Reopen in Container" → pick "app".
+  "name": "Awesome Job Board (app)",
+  "dockerComposeFile": ["../docker-compose.yml"],
+  "service": "dev",
+  "runServices": ["dev", "postgres", "rabbitmq", "minio", "mailpit"],
+  "workspaceFolder": "/workspaces/awesome-job-board",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "vscode",
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  },
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "forwardPorts": [5432, 5672, 15672, 9000, 9001, 8025],
+  "portsAttributes": {
+    "5432":  { "label": "PostgreSQL" },
+    "15672": { "label": "RabbitMQ console" },
+    "9001":  { "label": "MinIO console" },
+    "8025":  { "label": "Mailpit (captured email)" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "WSO2.ballerina",
+        "42Crunch.vscode-openapi",
+        "stoplight.spectral",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bierner.markdown-mermaid",
+        "ckolkman.vscode-postgres",
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "spectral.rulesetFile": ".spectral.yaml"
+      }
+    }
+  }
+}
