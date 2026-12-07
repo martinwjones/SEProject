@@ -18,6 +18,8 @@ a{color:#2448C2;text-decoration:none}a:hover{color:#1A3591}
 .ghost:hover{background:#EEF1F6}
 .opt:hover{background:#F2F4F7}
 button{font-family:inherit}
+.flt-bar,.flt-done{display:none}
+@media (max-width:767px){.flt-bar{display:flex}.flt{display:none}.flt.open{display:block;max-width:none!important;flex-basis:100%!important}.flt-done{display:block}}
 </style>
 </helmet>
 <div style="font-family: Inter, system-ui, sans-serif; color: #101828; min-height: 100vh; background: #F6F7F9">
@@ -71,7 +73,12 @@ button{font-family:inherit}
 
   <main style="max-width: 1200px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 
-    <aside aria-label="Filters" style="flex: 1 1 240px; max-width: 280px; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 8px 0">
+    <button type="button" class="flt-bar" onClick="{{toggleFilters}}" aria-expanded="{{fltOpen}}" aria-controls="filters" style="flex: 1 1 100%; align-items: center; justify-content: space-between; height: 48px; padding: 0 16px; border: 1px solid #D0D5DD; border-radius: 12px; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #101828; cursor: pointer">
+      <span style="display: inline-flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>Filters<sc-if value="{{hasChips}}" hint-placeholder-val="{{ false }}"><span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: {{accent}}; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">{{chipCount}}</span></sc-if></span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #475467">{{fltBarHint}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="{{fltChevron}}"><path d="M6 9l6 6 6-6"></path></svg></span>
+    </button>
+
+    <aside id="filters" class="flt {{fltOpenClass}}" aria-label="Filters" style="flex: 1 1 240px; max-width: 280px; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 8px 0">
       <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 6px">
         <h2 style="margin: 0; font-size: 15px; font-weight: 600">Filters</h2>
         <sc-if value="{{hasChips}}" hint-placeholder-val="{{ false }}">
@@ -97,6 +104,9 @@ button{font-family:inherit}
           </sc-if>
         </div>
       </sc-for>
+      <div class="flt-done" style="padding: 12px 16px 8px; border-top: 1px solid #F2F4F7">
+        <button type="button" onClick="{{closeFilters}}" style="width: 100%; height: 44px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Show {{count}} jobs</button>
+      </div>
     </aside>
 
     <section aria-label="Results" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
@@ -196,7 +206,7 @@ const JOBS=[
 {id:'j7',title:'Marketing Intern',company:'Harbour Systems',location:'Sydney',category:'marketing',type:'internship',level:'internship',work:'On-site',salary:'AUD 30 /hr',posted:'4 days ago',isNew:false},
 {id:'j8',title:'HR Business Partner',company:'BrightPath BPO',location:'London',category:'hr',type:'full-time',level:'lead',work:'Hybrid',salary:'GBP 55–62k /yr',posted:'6 days ago',isNew:false}];
 class Component extends DCLogic {
-  constructor(p){super(p);this.state={q:'',loc:'',sel:{work:[],category:[],type:[],level:[]},collapsed:{},saved:{j2:true},signInOverride:null,showSignIn:false,pending:null,toast:''};}
+  constructor(p){super(p);this.state={q:'',loc:'',sel:{work:[],category:[],type:[],level:[]},collapsed:{},saved:{j2:true},fltOpen:false,signInOverride:null,showSignIn:false,pending:null,toast:''};}
   isSignedIn(){return this.state.signInOverride!==null?this.state.signInOverride:!!this.props.signedIn;}
   flash(t){this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),2400);}
   match(j,except){const s=this.state,q=s.q.trim().toLowerCase(),l=s.loc.trim().toLowerCase();
@@ -217,7 +227,10 @@ class Component extends DCLogic {
         logoBg:lg[0],logoFg:lg[1],initials:lg[2],saved,saveFill:saved?accent:'none',saveStroke:saved?accent:'#667085',saveLabel:saved?'Remove '+j.title+' from saved jobs':'Save '+j.title,
         toggleSave:()=>{if(!this.isSignedIn()){this.setState({showSignIn:true,pending:{kind:'save',id:j.id}});return;}
           this.setState({saved:Object.assign({},s.saved,{[j.id]:!saved})});this.flash(saved?'Removed from saved jobs':'Saved — find it under Saved jobs');}});});
-    return{accent,q:s.q,loc:s.loc,signedIn,signedOut:!signedIn,groups,chips,hasChips:chips.length>0,jobs,count:jobs.length,empty:jobs.length===0,
+    return{fltOpen:s.fltOpen,fltOpenClass:s.fltOpen?'open':'',fltChevron:s.fltOpen?'transform:rotate(180deg);transition:transform .15s':'transition:transform .15s',
+      fltBarHint:s.fltOpen?'Hide':'Show',chipCount:chips.length,
+      toggleFilters:()=>this.setState({fltOpen:!s.fltOpen}),closeFilters:()=>this.setState({fltOpen:false}),
+      accent,q:s.q,loc:s.loc,signedIn,signedOut:!signedIn,groups,chips,hasChips:chips.length>0,jobs,count:jobs.length,empty:jobs.length===0,
       alertLabel:signedIn?'Email me jobs like these':'Create job alert',
       showSignIn:s.showSignIn,pendingVerb:s.pending&&s.pending.kind==='save'?'save this job':s.pending&&s.pending.kind==='alert'?'create an alert':'continue',
       toast:!!s.toast,toastText:s.toast,

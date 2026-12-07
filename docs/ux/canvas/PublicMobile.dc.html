@@ -33,14 +33,34 @@ button{font-family:inherit}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"></path></svg>
             <input type="text" aria-label="Location" value="Singapore" style="flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: 14px">
           </label>
-          <button type="button" onClick="{{openFilters}}" style="height: 40px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px">
+          <button type="button" onClick="{{openFilters}}" aria-expanded="{{drawer}}" aria-controls="m-filters" style="height: 40px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
             Filters
             <sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}"><span style="min-width: 20px; height: 20px; border-radius: 999px; background: #2448C2; color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">{{selCount}}</span></sc-if>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="{{chev}}"><path d="M6 9l6 6 6-6"></path></svg>
           </button>
         </div>
       </div>
       <div style="flex: 1; overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px">
+        <sc-if value="{{drawer}}" hint-placeholder-val="{{ false }}">
+          <div id="m-filters" style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 4px 14px 14px">
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <h2 style="margin: 0; font-size: 15px">Filters</h2>
+              <button type="button" onClick="{{clear}}" style="height: 44px; border: 0; background: transparent; color: #2448C2; font-size: 14px; font-weight: 600">Clear all</button>
+            </div>
+            <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+              <div style="padding: 10px 0; border-top: 1px solid #F2F4F7">
+                <h3 style="margin: 0 0 8px; font-size: 12px; font-weight: 600; color: #344054; text-transform: uppercase; letter-spacing: 0.04em">{{g.label}}</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="4">
+                    <button type="button" onClick="{{o.toggle}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; border: {{o.border}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}} <span style="opacity: .7">{{o.count}}</span></button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <button type="button" onClick="{{closeFilters}}" style="width: 100%; height: 46px; margin-top: 6px; border: 0; border-radius: 10px; background: #2448C2; color: #FFFFFF; font-size: 15px; font-weight: 600">Show {{count}} jobs</button>
+          </div>
+        </sc-if>
         <p style="margin: 0; font-size: 13px; color: #475467"><strong style="color: #101828">{{count}} jobs</strong> in Singapore · newest first</p>
         <sc-for list="{{jobs}}" as="j" hint-placeholder-count="3">
           <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 14px; display: flex; gap: 12px">
@@ -52,34 +72,6 @@ button{font-family:inherit}
             </div>
           </div>
         </sc-for>
-      </div>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{drawer}}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; inset: 0; background: rgba(16,24,40,.45); display: flex; flex-direction: column; justify-content: flex-end">
-      <div role="dialog" aria-modal="true" aria-label="Filters" style="background: #FFFFFF; border-radius: 20px 20px 0 0; max-height: 760px; display: flex; flex-direction: column">
-        <div style="display: flex; justify-content: center; padding-top: 8px"><span style="width: 40px; height: 4px; border-radius: 2px; background: #D0D5DD"></span></div>
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 12px; border-bottom: 1px solid #F2F4F7">
-          <button type="button" onClick="{{clear}}" style="border: 0; background: transparent; color: #2448C2; font-size: 14px; font-weight: 600; height: 44px">Clear</button>
-          <h2 style="margin: 0; font-size: 16px">Filters</h2>
-          <button type="button" aria-label="Close filters" onClick="{{closeFilters}}" style="width: 44px; height: 44px; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-        </div>
-        <div style="overflow: auto; padding: 8px 16px 16px">
-          <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
-            <div style="padding: 10px 0; border-bottom: 1px solid #F2F4F7">
-              <h3 style="margin: 0 0 10px; font-size: 13px; font-weight: 600; color: #344054; text-transform: uppercase; letter-spacing: 0.04em">{{g.label}}</h3>
-              <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="4">
-                  <button type="button" onClick="{{o.toggle}}" aria-pressed="{{o.on}}" style="height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; border: {{o.border}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}} <span style="opacity: .7">{{o.count}}</span></button>
-                </sc-for>
-              </div>
-            </div>
-          </sc-for>
-        </div>
-        <div style="padding: 12px 16px 24px; border-top: 1px solid #E4E7EC">
-          <button type="button" onClick="{{closeFilters}}" style="width: 100%; height: 50px; border: 0; border-radius: 12px; background: #2448C2; color: #FFFFFF; font-size: 16px; font-weight: 600">Show {{count}} jobs</button>
-        </div>
       </div>
     </div>
   </sc-if>
@@ -122,11 +114,11 @@ class Component extends DCLogic {
   constructor(p){super(p);this.state={screen:'list',drawer:false,sel:{work:['Remote'],type:[],level:[]}};}
   ok(j,ex){return G.every(g=>g.key===ex||this.state.sel[g.key].length===0||this.state.sel[g.key].includes(j[g.key]));}
   renderVals(){const s=this.state;const jobs=J.filter(j=>this.ok(j,null));const n=s.sel.work.length+s.sel.type.length+s.sel.level.length;
-    return{onList:s.screen==='list',onDetail:s.screen==='detail',drawer:s.drawer&&s.screen==='list',jobs,count:jobs.length,hasSel:n>0,selCount:n,
+    return{onList:s.screen==='list',onDetail:s.screen==='detail',drawer:s.drawer&&s.screen==='list',chev:s.drawer?'transform:rotate(180deg)':'',jobs,count:jobs.length,hasSel:n>0,selCount:n,
       groups:[{label:'Category',opts:[{label:'Engineering',count:4,on:true,border:'1.5px solid #2448C2',bg:'#EEF2FF',fg:'#1A3591',toggle:()=>{}}]}].concat(G.map(g=>({label:g.label,opts:g.opts.map(o=>{const on=s.sel[g.key].includes(o);const c=J.filter(j=>j[g.key]===o&&this.ok(j,g.key)).length;
         return{label:o,count:c,on,border:on?'1.5px solid #2448C2':'1px solid #D0D5DD',bg:on?'#EEF2FF':'#FFFFFF',fg:on?'#1A3591':(c?'#344054':'#98A2B3'),
           toggle:()=>{const cur=s.sel[g.key];this.setState({sel:Object.assign({},s.sel,{[g.key]:on?cur.filter(x=>x!==o):cur.concat(o)})});}};})}))),
-      openFilters:()=>this.setState({drawer:true}),closeFilters:()=>this.setState({drawer:false}),clear:()=>this.setState({sel:{work:[],type:[],level:[]}}),
+      openFilters:()=>this.setState({drawer:!s.drawer}),closeFilters:()=>this.setState({drawer:false}),clear:()=>this.setState({sel:{work:[],type:[],level:[]}}),
       openDetail:()=>this.setState({screen:'detail'}),back:()=>this.setState({screen:'list'})};}
 }
 </script>

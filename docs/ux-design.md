@@ -113,7 +113,7 @@ Company details → sign-in method (enterprise IdP / LDAP / let their admin deci
 | Screen | Key decisions | Requirement / UC |
 | --- | --- | --- |
 | **Search & filter (desktop)** | Large keyword + location bar (city, region or country). **Four filter groups: Work arrangement (Remote / Hybrid / On-site), Category, Job type, Job level.** Work arrangement comes first because it's short and it's the filter Dilnoza cares about most (stakeholder decision, 7 Dec 2026). Searching a country also shows remote jobs open to people there. Remote cards read "Remote · open to Singapore, Malaysia, Sri Lanka". Salary always shows its currency code (e.g. USD on a Singapore-based remote role) and is never converted. Sidebar groups have chevrons and are **always expanded on load** (not remembered). Counts are disjunctive, so other options never drop to 0 because of your own pick. Active filters show as removable chips with "Clear all". Results show newest first with a "New" badge for < 24 h. | Job Listing & Search, Filtering. UC-PUB-001/002 |
-| **Mobile search** | Filters move into a **bottom sheet** with large pill toggles and a **"Show N jobs"** button, so the user knows the result before closing. Search fields stay at the top. | Filtering AC "Mobile: drawer or modal". UC-PUB-002 A1 |
+| **Mobile search** | **Jobs come first.** Filters sit behind a collapsed **Filters** bar above the results, showing the number of active filters. Tapping it expands the filter groups inline as large pill toggles. **"Show N jobs"** collapses them again, so the user sees the result count before closing. Active filters stay visible as chips above the results while the panel is collapsed. The panel starts collapsed on every visit (desktop keeps the always-expanded sidebar the brief asks for). Stakeholder decision, 7 Dec 2026. | Filtering AC "Mobile: filters collapse into a drawer or modal". UC-PUB-002 A1 |
 | **Job detail** | Two columns on desktop with a **sticky Apply card**. Tags in the primary tint. The company panel sits under the Apply card. "Back to results" keeps the filters in the label. Share = copy link with a toast. | Job Detail Page. UC-PUB-003 |
 | **Apply dialog** | Two steps at most (sign in → choose CV). The CV list shows type, date, size and "last used for…". Uploading a new CV happens in the same dialog. The confirmation names the CV sent and mentions the email. | Apply to Job. UC-PUB-006/007 |
 | **My account** | Tabs: Saved / Applications / Alerts / CVs / Account. Saved jobs that have closed stay listed as **"No longer available"** with no Apply button. Account deletion needs a typed confirmation plus a fresh sign-in, and states the 24-hour purge. | Save/Bookmark, Email Alerts, RTBF. UC-PUB-008/009/010 |
@@ -134,7 +134,7 @@ Breakpoints follow the acceptance criteria (320 / 768 / 1200 px).
 | Element | Mobile 320–767 | Tablet 768–1199 | Desktop ≥ 1200 |
 | --- | --- | --- | --- |
 | Search bar | Stacked fields, 44 px | One row, wrapping | One row |
-| Filters (4 groups) | Bottom sheet with "Show N jobs" | Sidebar beside results | Sidebar (240–280 px) |
+| Filters (4 groups) | Collapsed "Filters" bar above results; expands inline; "Show N jobs" collapses it | Sidebar beside results | Sidebar (240–280 px) |
 | Job card | Logo, title, company, 2 tags, age | Full tags, salary right-aligned | Same, with bookmark |
 | Job detail | Single column, **sticky bottom Apply bar** | Apply card above description | Sticky Apply card on the right |
 | Partner/admin sidebar | Collapses to a top menu | Narrow sidebar | Full sidebar |

@@ -2,7 +2,7 @@
 "boards":{
 "Main.dc.html":{"x":0,"y":0,"w":1440,"h":1660,"title":"Search & filter — desktop (Anne, Dilnoza)","page":"public","expand":"fill","is_interactive":true},
 "JobDetail.dc.html":{"x":1520,"y":0,"w":1440,"h":1100,"title":"Job detail & 30-second apply","page":"public","expand":"fill","is_interactive":true},
-"PublicMobile.dc.html":{"x":3040,"y":0,"w":390,"h":844,"title":"Mobile — list, filter sheet, sticky Apply","page":"public","is_interactive":true},
+"PublicMobile.dc.html":{"x":3040,"y":0,"w":390,"h":844,"title":"Mobile — jobs first, collapsible filters, sticky Apply","page":"public","is_interactive":true},
 "SeekerAccount.dc.html":{"x":0,"y":1780,"w":1440,"h":760,"title":"My account — saved, applications, alerts, CVs, delete","page":"public","expand":"fill","is_interactive":true},
 "PartnerDashboard.dc.html":{"x":0,"y":0,"w":1440,"h":900,"title":"Partner dashboard (Nadeeka / James)","page":"partner","expand":"fill","is_interactive":true},
 "PartnerApplicants.dc.html":{"x":1520,"y":0,"w":1440,"h":820,"title":"Applicants, status, notes panel, CVs","page":"partner","expand":"fill","is_interactive":true},
@@ -14,7 +14,7 @@
 "order":["Main.dc.html","JobDetail.dc.html","PublicMobile.dc.html","SeekerAccount.dc.html","PartnerDashboard.dc.html","PartnerApplicants.dc.html","PartnerJobEditor.dc.html","PartnerAISearch.dc.html","AdminJobs.dc.html","AdminOnboarding.dc.html","DesignSystem.dc.html"],
 "notes":{
 "pubTitle":{"x":0,"y":-300,"text":"Public portal — discover, save, apply","kind":"title1","maxW":3430,"page":"public"},
-"pubTip":{"x":3510,"y":0,"w":360,"text":"Try it: on the search screen, tick filters, including Work arrangement (Remote / Hybrid / On-site), (counts update, chips appear, nothing to submit). Click a bookmark while signed out: the sign-in prompt appears only then, and the save completes after signing in. Tweaks: Signed in, Job state (open / already applied / closed).","fill":"blue","page":"public"},
+"pubTip":{"x":3510,"y":0,"w":360,"text":"Try it: narrow the search screen to phone width (or open the mobile screen): jobs come first and Filters is a collapsed bar. On the search screen, tick filters, including Work arrangement (Remote / Hybrid / On-site), (counts update, chips appear, nothing to submit). Click a bookmark while signed out: the sign-in prompt appears only then, and the save completes after signing in. Tweaks: Signed in, Job state (open / already applied / closed).","fill":"blue","page":"public"},
 "partnerTitle":{"x":0,"y":-300,"text":"Partner portal — role-aware, tenant-scoped","kind":"title1","maxW":2960,"page":"partner"},
 "partnerTip":{"x":3040,"y":0,"w":360,"text":"Switch the dashboard's Role tweak to Partner Recruiter: Take down / Reinstate, Company profile, Team and Sign-in settings disappear (hidden, not greyed out). The API enforces the same rules with OAuth scopes. Try the third example in AI search to see a blocked query.","fill":"yellow","page":"partner"},
 "adminTitle":{"x":0,"y":-300,"text":"Admin portal — internal, dense, override authority","kind":"title1","maxW":2960,"page":"admin"},
