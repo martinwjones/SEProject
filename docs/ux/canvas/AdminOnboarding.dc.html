@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin — onboard a partner company</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2448C2;text-decoration:none}
+button,input,textarea,select{font-family:inherit}
+.opt:hover{border-color:#98A2B3}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #101828; min-height: 100vh; background: #F6F7F9">
+  <div style="background: #101828; color: #FFFFFF">
+    <div style="max-width: 880px; margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between">
+      <a href="AdminJobs.dc.html" style="color: #D0D5DD; font-size: 14px; display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Companies &amp; partners</a>
+      <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #FEC84B; border: 1px solid #7A5A00; padding: 2px 6px; border-radius: 4px">INTERNAL</span>
+    </div>
+  </div>
+  <main style="max-width: 880px; margin: 0 auto; padding: 28px 24px 64px">
+    <h1 style="margin: 0 0 4px; font-size: 24px">Onboard a partner company</h1>
+    <p style="margin: 0 0 22px; font-size: 14px; color: #475467">For companies with a signed partnership. Their admin can then post jobs and add recruiters without our help.</p>
+
+    <ol aria-label="Steps" style="list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{steps}}" as="st" hint-placeholder-count="4">
+        <li style="flex: 1 1 160px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: {{st.bg}}; border: {{st.border}}" aria-current="{{st.current}}">
+          <span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{st.dotBg}}; color: {{st.dotFg}}">{{st.mark}}</span>
+          <span style="font-size: 13px; font-weight: 600; color: {{st.fg}}">{{st.label}}</span>
+        </li>
+      </sc-for>
+    </ol>
+
+    <section style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 14px; padding: 24px">
+      <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+        <h2 style="margin: 0 0 4px; font-size: 18px">Company details</h2>
+        <p style="margin: 0 0 18px; font-size: 14px; color: #475467">Shown on every job this company posts. We checked: no existing company called “Northbridge Consulting”.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <label style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Company name<input value="Northbridge Consulting" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+          <label style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Website<input value="https://northbridge.example" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+          <label style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Description <span style="font-weight: 400; color: #667085; font-size: 12px">Plain text, up to 500 characters · 112 / 500</span><textarea rows="3" style="border: 1px solid #D0D5DD; border-radius: 8px; padding: 10px 12px; font-size: 15px; resize: vertical">Technology consultancy helping UK and Sri Lankan enterprises modernise their platforms. 150 people.</textarea></label>
+          <div style="flex: 1 1 100%; display: flex; align-items: center; gap: 14px"><span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 12px; background: #E6F4F1; color: #0F5E57; display: inline-flex; align-items: center; justify-content: center; font-weight: 700">NC</span><button type="button" style="height: 38px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 8px; background: #fff; font-size: 14px; font-weight: 600">Upload logo</button><span style="font-size: 12px; color: #667085">PNG, JPG, SVG or WebP · max 1 MB</span></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+        <h2 style="margin: 0 0 4px; font-size: 18px">How their staff will sign in</h2>
+        <p style="margin: 0 0 18px; font-size: 14px; color: #475467">Only people their admin adds can get in — signing in with a company account isn't enough on its own.</p>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; margin-bottom: 18px; max-width: 420px">Work email domains<input value="northbridge.example" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"><span style="font-size: 12px; font-weight: 400; color: #667085">Staff type their work email and we send them to the right sign-in.</span></label>
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><legend style="font-size: 14px; font-weight: 500; margin-bottom: 10px">Sign-in method</legend>
+          <sc-for list="{{methods}}" as="m" hint-placeholder-count="3">
+            <label class="opt" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 10px; cursor: pointer; border: {{m.border}}; background: {{m.bg}}">
+              <input type="radio" name="m" checked="{{m.on}}" onChange="{{m.pick}}" style="margin: 2px 0 0; width: 18px; height: 18px; accent-color: #2448C2">
+              <span><span style="display: block; font-size: 14px; font-weight: 600">{{m.label}}</span><span style="display: block; font-size: 13px; color: #475467; margin-top: 2px">{{m.hint}}</span></span>
+            </label>
+          </sc-for>
+        </fieldset>
+      </sc-if>
+
+      <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+        <h2 style="margin: 0 0 4px; font-size: 18px">Invite their Partner Admin</h2>
+        <p style="margin: 0 0 18px; font-size: 14px; color: #475467">This person manages Northbridge's jobs, profile and team. A person can be a partner user for one company only.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <label style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Full name<input value="Nadeeka Wijesinghe" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+          <label style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Work email<input value="nadeeka@northbridge.example" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+        <div style="text-align: center; padding: 16px 0">
+          <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: #E7F6EC; display: inline-flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#146C2E" stroke-width="2.4" stroke-linecap="round"><path d="M4 12l5 5L20 6"></path></svg></span>
+          <h2 style="margin: 12px 0 6px; font-size: 18px">Northbridge Consulting is a partner</h2>
+          <p style="margin: 0 auto; max-width: 480px; font-size: 14px; line-height: 1.55; color: #475467">Nadeeka has been emailed an invitation. Once she signs in she can connect {{methodShort}} and add recruiters. You can still edit or take down any Northbridge job.</p>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; justify-content: space-between; margin-top: 24px; padding-top: 18px; border-top: 1px solid #F2F4F7">
+        <button type="button" onClick="{{back}}" disabled="{{atStart}}" style="height: 42px; padding: 0 16px; border: 1px solid #D0D5DD; border-radius: 8px; background: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer; color: {{backFg}}">Back</button>
+        <button type="button" onClick="{{next}}" style="height: 42px; padding: 0 18px; border: 0; border-radius: 8px; background: #2448C2; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer">{{nextLabel}}</button>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const STEPS=['Company','Sign-in','Partner admin','Done'];
+const M=[['idp','Their enterprise identity provider','Azure AD / Entra ID, Okta or any OIDC or SAML provider. Their admin sets it up in a guided screen.','their identity provider'],
+['ldap','Their LDAP or Active Directory','Connects their existing directory as a user store. Needs a network connection — we help set it up.','their directory'],
+['later','Let their admin decide','The Partner Admin chooses after signing in for the first time.','a sign-in method']];
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={step:0,method:'idp'};}
+  renderVals(){const s=this.state;
+    return{steps:STEPS.map((l,i)=>{const done=i<s.step,cur=i===s.step;return{label:l,mark:done?'✓':String(i+1),current:cur?'step':'false',
+        bg:cur?'#FFFFFF':'transparent',border:cur?'1.5px solid #2448C2':'1px solid #E4E7EC',dotBg:done?'#12B76A':(cur?'#2448C2':'#F2F4F7'),dotFg:done||cur?'#FFFFFF':'#475467',fg:cur?'#101828':'#475467'};}),
+      s1:s.step===0,s2:s.step===1,s3:s.step===2,s4:s.step===3,atStart:s.step===0,backFg:s.step===0?'#98A2B3':'#344054',
+      nextLabel:s.step===2?'Create partner & send invite':(s.step===3?'Onboard another':'Continue'),
+      methods:M.map(m=>{const on=s.method===m[0];return{label:m[1],hint:m[2],on,pick:()=>this.setState({method:m[0]}),border:on?'1.5px solid #2448C2':'1px solid #E4E7EC',bg:on?'#F5F8FF':'#FFFFFF'};}),
+      methodShort:M.find(m=>m[0]===s.method)[3],
+      back:()=>this.setState({step:Math.max(0,s.step-1)}),next:()=>this.setState({step:s.step===3?0:s.step+1})};}
+}
+</script>
+</body>
+</html>

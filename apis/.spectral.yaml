@@ -1,0 +1,13 @@
+# Spectral ruleset for the Awesome Job Board APIs.
+# Run inside the dev container (or via Docker): see apis/README.md
+extends: [[spectral:oas, recommended]]
+rules:
+  # Every operation must declare security (or explicitly `security: [{}]` for anonymous).
+  oas3-operation-security-defined: error
+  # Tags are listed at the top level without descriptions on internal APIs.
+  tag-description: off
+  # x-wso2-* extensions are APIM-specific; unknown top-level extensions are fine.
+  oas3-api-servers: error
+  # Every operation has a `summary`; long-form descriptions are added only where behaviour
+  # needs explaining (guardrails, RTBF, tenancy). Requiring both adds noise without value.
+  operation-description: off

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Applicants for a job</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2448C2;text-decoration:none}a:hover{color:#1A3591}
+button,select,textarea{font-family:inherit}
+.tr:hover{background:#FCFCFD}
+.ib:hover{background:#F2F4F7}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #101828; min-height: 100vh; background: #F6F7F9; position: relative">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 48px">
+    <a href="PartnerDashboard.dc.html" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; margin-bottom: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Dashboard</a>
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px">
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px"><h1 style="margin: 0; font-size: 24px">Customer Success Associate</h1><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E7F6EC; color: #146C2E">Active</span></div>
+        <p style="margin: 0; font-size: 14px; color: #475467">Manchester, UK · Full-time · Junior · expires in 54 days · <strong style="color: #146C2E">9 new</strong> / 41 total</p>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <a href="PartnerJobEditor.dc.html" style="height: 40px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 8px; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #344054; display: inline-flex; align-items: center">Edit job</a>
+        <button type="button" onClick="{{zip}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: #2448C2; color: #FFFFFF; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Download all CVs (.zip)</button>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-bottom: 1px solid #F2F4F7; align-items: center">
+        <span style="font-size: 13px; color: #475467; margin-right: 4px">Show</span>
+        <sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+          <button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}">{{c.label}} <span style="font-weight: 500; opacity: .75">{{c.count}}</span></button>
+        </sc-for>
+      </div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 880px">
+          <thead><tr style="text-align: left; color: #475467; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; background: #FCFCFD">
+            <th scope="col" style="padding: 10px 20px; font-weight: 600"><button type="button" style="all: unset; cursor: pointer">Applicant ↕</button></th>
+            <th scope="col" style="padding: 10px 12px; font-weight: 600"><button type="button" style="all: unset; cursor: pointer">Applied ↓</button></th>
+            <th scope="col" style="padding: 10px 12px; font-weight: 600">CV</th>
+            <th scope="col" style="padding: 10px 12px; font-weight: 600"><button type="button" style="all: unset; cursor: pointer">Status ↕</button></th>
+            <th scope="col" style="padding: 10px 12px; font-weight: 600">Notes</th>
+            <th scope="col" style="padding: 10px 20px; font-weight: 600">Other jobs</th></tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+              <tr class="tr" style="border-top: 1px solid #F2F4F7">
+                <td style="padding: 12px 20px"><button type="button" onClick="{{r.open}}" style="all: unset; cursor: pointer; font-weight: 600; color: #101828">{{r.name}}</button><div style="font-size: 12px; color: #667085">{{r.email}}</div></td>
+                <td style="padding: 12px; color: #475467; white-space: nowrap">{{r.applied}}</td>
+                <td style="padding: 12px"><button type="button" onClick="{{r.dl}}" class="ib" style="border: 0; background: transparent; border-radius: 6px; padding: 6px 8px; margin-left: -8px; color: #2448C2; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>{{r.cv}}</button></td>
+                <td style="padding: 12px">
+                  <label style="position: relative; display: inline-flex; align-items: center"><span style="position: absolute; left: -9999px">Status for {{r.name}}</span>
+                    <select onChange="{{r.setStatus}}" value="{{r.status}}" style="appearance: none; height: 30px; padding: 0 28px 0 12px; border-radius: 999px; border: 0; font-size: 12px; font-weight: 600; cursor: pointer; background: {{r.sBg}}; color: {{r.sFg}}">
+                      <option value="new">New</option><option value="reviewed">Reviewed</option><option value="shortlisted">Shortlisted</option><option value="rejected">Rejected</option><option value="selected">Selected</option>
+                    </select>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{r.sFg}}" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="position: absolute; right: 10px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg>
+                  </label>
+                </td>
+                <td style="padding: 12px"><button type="button" onClick="{{r.open}}" class="ib" style="border: 0; background: transparent; border-radius: 6px; padding: 6px 8px; margin-left: -8px; font-size: 13px; color: #344054; display: inline-flex; align-items: center; gap: 6px; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"></path></svg>{{r.notes}}</button></td>
+                <td style="padding: 12px 20px; position: relative">
+                  <sc-if value="{{r.hasOthers}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.pop}}" aria-expanded="{{r.popOpen}}" style="height: 28px; padding: 0 10px; border: 1px solid #D0D5DD; border-radius: 999px; background: #FFFFFF; font-size: 12px; font-weight: 600; color: #344054; cursor: pointer">Applied to {{r.others}} jobs</button></sc-if>
+                  <sc-if value="{{r.noOthers}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #98A2B3">Only this job</span></sc-if>
+                  <sc-if value="{{r.popOpen}}" hint-placeholder-val="{{ false }}">
+                    <div role="dialog" aria-label="Other applications" style="position: absolute; right: 20px; top: 44px; width: 340px; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; box-shadow: 0 12px 32px rgba(16,24,40,.16); padding: 8px; z-index: 5; text-align: left">
+                      <p style="margin: 6px 8px 8px; font-size: 12px; color: #667085">{{r.name}}'s applications to BrightPath</p>
+                      <div style="padding: 10px 8px; border-top: 1px solid #F2F4F7"><a href="PartnerApplicants.dc.html" style="font-size: 14px; font-weight: 600">Customer Success Associate</a><p style="margin: 2px 0 0; font-size: 12px; color: #475467">Today · <span style="color: #146C2E; font-weight: 600">This job</span> · Priya_CV.pdf</p></div>
+                      <div style="padding: 10px 8px; border-top: 1px solid #F2F4F7; display: flex; gap: 8px; align-items: flex-start"><div style="flex: 1"><a href="PartnerApplicants.dc.html" style="font-size: 14px; font-weight: 600">Team Lead, Customer Operations</a><p style="margin: 2px 0 0; font-size: 12px; color: #475467">3 Dec 2026 · <span style="font-weight: 600; color: #146C2E">Shortlisted</span> · Priya_Lead_CV.pdf</p></div><button type="button" aria-label="Download Priya_Lead_CV.pdf" class="ib" style="width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2448C2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button></div>
+                    </div>
+                  </sc-if>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{panel}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: rgba(16,24,40,.25); z-index: 8" onClick="{{close}}"></div>
+    <aside role="dialog" aria-modal="true" aria-labelledby="pn-h" style="position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 480px; background: #FFFFFF; box-shadow: -12px 0 40px rgba(16,24,40,.16); z-index: 9; display: flex; flex-direction: column">
+      <div style="padding: 20px 24px 0; border-bottom: 1px solid #E4E7EC">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px">
+          <div><h2 id="pn-h" style="margin: 0 0 2px; font-size: 18px">{{pName}}</h2><p style="margin: 0; font-size: 13px; color: #475467">Applied today · Customer Success Associate</p></div>
+          <button type="button" aria-label="Close panel" onClick="{{close}}" class="ib" style="width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div role="tablist" style="display: flex; gap: 4px">
+          <sc-for list="{{ptabs}}" as="t" hint-placeholder-count="3">
+            <button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height: 40px; padding: 0 12px; border: 0; background: transparent; font-size: 14px; font-weight: 600; cursor: pointer; color: {{t.fg}}; box-shadow: {{t.line}}">{{t.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="flex: 1; overflow: auto; padding: 16px 24px; display: flex; flex-direction: column; gap: 12px">
+        <sc-if value="{{tabCvs}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 12px; color: #667085">CVs this person sent to BrightPath, newest first.</p>
+          <div style="border: 1px solid #E4E7EC; border-radius: 10px; padding: 12px 14px; display: flex; gap: 12px; align-items: center"><span style="font-size: 11px; font-weight: 700; color: #B42318; background: #FDECEC; padding: 4px 6px; border-radius: 4px">PDF</span><div style="flex: 1"><p style="margin: 0; font-size: 14px; font-weight: 600">Priya_CV.pdf</p><p style="margin: 2px 0 0; font-size: 12px; color: #667085">7 Dec 2026 · 1.2 MB · Used for: Customer Success Associate</p></div><a href="PartnerApplicants.dc.html" style="font-size: 13px; font-weight: 600">Download</a></div>
+          <div style="border: 1px solid #E4E7EC; border-radius: 10px; padding: 12px 14px; display: flex; gap: 12px; align-items: center"><span style="font-size: 11px; font-weight: 700; color: #B42318; background: #FDECEC; padding: 4px 6px; border-radius: 4px">PDF</span><div style="flex: 1"><p style="margin: 0; font-size: 14px; font-weight: 600">Priya_Lead_CV.pdf</p><p style="margin: 2px 0 0; font-size: 12px; color: #667085">3 Dec 2026 · 840 KB · Used for: Team Lead, Customer Operations</p></div><a href="PartnerApplicants.dc.html" style="font-size: 13px; font-weight: 600">Download</a></div>
+        </sc-if>
+        <sc-if value="{{tabNotes}}" hint-placeholder-val="{{ true }}">
+          <p style="margin: 0; font-size: 12px; color: #667085">{{scopeHint}}</p>
+          <sc-for list="{{notes}}" as="n" hint-placeholder-count="2">
+            <div style="background: #F9FAFB; border-radius: 10px; padding: 12px 14px">
+              <p style="margin: 0 0 6px; font-size: 12px; color: #667085"><strong style="color: #344054">{{n.author}}</strong> · {{n.when}}</p>
+              <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #344054; white-space: pre-line">{{n.text}}</p>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+      <sc-if value="{{tabNotes}}" hint-placeholder-val="{{ true }}">
+        <div style="border-top: 1px solid #E4E7EC; padding: 12px 24px 20px">
+          <div style="border: 1px solid #D0D5DD; border-radius: 10px; overflow: hidden">
+            <div aria-label="Formatting" style="display: flex; gap: 2px; padding: 4px 6px; border-bottom: 1px solid #F2F4F7; background: #FCFCFD">
+              <button type="button" class="ib" style="height: 28px; min-width: 28px; border: 0; border-radius: 6px; background: transparent; font-size: 12px; font-weight: 700; cursor: pointer">H</button>
+              <button type="button" class="ib" aria-label="Bulleted list" style="height: 28px; min-width: 28px; border: 0; border-radius: 6px; background: transparent; font-size: 13px; cursor: pointer">•≡</button>
+              <button type="button" class="ib" aria-label="Quote" style="height: 28px; min-width: 28px; border: 0; border-radius: 6px; background: transparent; font-size: 14px; cursor: pointer">❝</button>
+              <button type="button" class="ib" aria-label="Code" style="height: 28px; min-width: 28px; border: 0; border-radius: 6px; background: transparent; font-size: 12px; font-family: monospace; cursor: pointer">&lt;/&gt;</button>
+            </div>
+            <textarea aria-label="New note" value="{{draft}}" onInput="{{setDraft}}" placeholder="Add a note for your team…" style="display: block; width: 100%; box-sizing: border-box; min-height: 72px; border: 0; padding: 10px 12px; font-size: 14px; resize: vertical; outline: none"></textarea>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px">
+            <span style="font-size: 12px; color: #667085">Notes can't be edited or deleted once added.</span>
+            <button type="button" onClick="{{addNote}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: #2448C2; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer">Add note</button>
+          </div>
+        </div>
+      </sc-if>
+    </aside>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #101828; color: #FFFFFF; font-size: 14px; padding: 12px 16px; border-radius: 10px; z-index: 12">{{toastText}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+const S={new:['New','#F2F4F7','#344054'],reviewed:['Reviewed','#E8EEFF','#2445A8'],shortlisted:['Shortlisted','#E7F6EC','#146C2E'],rejected:['Rejected','#FDECEC','#B42318'],selected:['Selected','#FFF1E6','#B54708']};
+const A=[{id:1,name:'Priya Raman',email:'priya.raman@example.com',applied:'Today, 09:12',cv:'Priya_CV.pdf',status:'new',others:2},
+{id:2,name:'Tom Okafor',email:'tom.okafor@example.com',applied:'Today, 08:40',cv:'Tom_Okafor_CV.docx',status:'new',others:0},
+{id:3,name:'Aisha Khan',email:'aisha.k@example.com',applied:'6 Dec 2026',cv:'AishaKhan_CV.pdf',status:'reviewed',others:0},
+{id:4,name:'Lewis Grant',email:'lewis.grant@example.com',applied:'5 Dec 2026',cv:'CV_Lewis_Grant.pdf',status:'shortlisted',others:3},
+{id:5,name:'[Anonymised Applicant Account]',email:'—',applied:'2 Dec 2026',cv:'Removed',status:'rejected',others:0},
+{id:6,name:'Mei Lin Tan',email:'meilin.tan@example.com',applied:'1 Dec 2026',cv:'MeiLin_Tan_CV.pdf',status:'selected',others:0}];
+const NOTES={app:[{author:'James Carter',when:'Today, 10:05',text:'Strong phone screen. Clear communicator, handled the escalation scenario well.'}],
+person:[{author:'Nadeeka Wijesinghe',when:'3 Dec 2026',text:'Has 4 years in telecoms support. Prefers early shifts.\nSalary expectation: £26k.'}]};
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={st:{},filter:'all',panel:null,ptab:'app',pop:null,draft:'',notes:{app:NOTES.app.slice(),person:NOTES.person.slice()},toast:''};}
+  flash(t){this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),2600);}
+  renderVals(){const s=this.state;const all=A.map(a=>Object.assign({},a,{status:s.st[a.id]||a.status}));
+    const counts={};all.forEach(a=>counts[a.status]=(counts[a.status]||0)+1);
+    const rows=all.filter(a=>s.filter==='all'||a.status===s.filter).map(a=>{const st=S[a.status];return Object.assign({},a,{sBg:st[1],sFg:st[2],
+      notes:a.id===1?String(s.notes.app.length+s.notes.person.length):'0',hasOthers:a.others>0,noOthers:a.others===0,popOpen:s.pop===a.id,
+      setStatus:e=>{this.setState({st:Object.assign({},s.st,{[a.id]:e.target.value})});this.flash('Status saved: '+S[e.target.value][0]+' — logged in history');},
+      open:()=>this.setState({panel:a.id,ptab:'app',pop:null}),pop:()=>this.setState({pop:s.pop===a.id?null:a.id}),
+      dl:()=>this.flash('Downloading '+a.cv+' (secure link, expires in 5 min)')});});
+    const pa=A.find(a=>a.id===s.panel)||A[0];const key=s.ptab==='person'?'person':'app';
+    return{rows,chips:[['all','All',all.length]].concat(Object.keys(S).map(k=>[k,S[k][0],counts[k]||0])).map(([k,l,c])=>{const on=s.filter===k;return{label:l,count:c,on,border:on?'1.5px solid #2448C2':'1px solid #D0D5DD',bg:on?'#EEF2FF':'#FFFFFF',fg:on?'#1A3591':'#344054',pick:()=>this.setState({filter:k})};}),
+      panel:!!s.panel,pName:pa.name,
+      ptabs:[['app','This application'],['person','Applicant: '+pa.name.split(' ')[0]],['cvs','CVs']].map(([k,l])=>({label:l,on:s.ptab===k,fg:s.ptab===k?'#1A3591':'#475467',line:s.ptab===k?'inset 0 -2px 0 #2448C2':'none',pick:()=>this.setState({ptab:k})})),
+      tabNotes:s.ptab!=='cvs',tabCvs:s.ptab==='cvs',notes:s.notes[key],
+      scopeHint:key==='app'?'Notes about this application only. Visible to your team and platform admins.':'Notes about this person, shown on all their BrightPath applications. Never visible to other companies.',
+      draft:s.draft,setDraft:e=>this.setState({draft:e.target.value}),
+      addNote:()=>{if(!s.draft.trim())return;this.setState({draft:'',notes:Object.assign({},s.notes,{[key]:s.notes[key].concat({author:'You',when:'Just now',text:s.draft.trim()})})});},
+      close:()=>this.setState({panel:null}),zip:()=>this.flash('Preparing ZIP of 40 CVs — 1 anonymised applicant skipped (listed in manifest)'),
+      toast:!!s.toast,toastText:s.toast};}
+}
+</script>
+</body>
+</html>

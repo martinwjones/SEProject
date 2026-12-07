@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My account — saved jobs, applications, alerts, CVs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2448C2;text-decoration:none}a:hover{color:#1A3591}
+button{font-family:inherit}
+.row:hover{background:#FCFCFD}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #101828; min-height: 100vh; background: #F6F7F9">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E4E7EC">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; color: #101828; font-weight: 700; font-size: 17px"><span style="width: 30px; height: 30px; border-radius: 8px; background: #2448C2; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg></span>Awesome Jobs</a>
+      <span style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500"><span style="width: 32px; height: 32px; border-radius: 50%; background: #DCE4FF; color: #1A3591; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">DP</span>Dilnoza</span>
+    </div>
+  </header>
+  <main style="max-width: 960px; margin: 0 auto; padding: 28px 24px 64px">
+    <h1 style="margin: 0 0 4px; font-size: 26px; font-weight: 700">My account</h1>
+    <p style="margin: 0 0 20px; font-size: 14px; color: #475467">Dilnoza Perera · dilnoza.perera@example.com · signed in with LinkedIn</p>
+    <div role="tablist" aria-label="Account sections" style="display: flex; gap: 4px; border-bottom: 1px solid #E4E7EC; margin-bottom: 20px; overflow-x: auto">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+        <button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; padding: 0 14px; border: 0; background: transparent; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; color: {{t.fg}}; box-shadow: {{t.line}}">{{t.label}} <span style="font-weight: 500; color: #667085">{{t.count}}</span></button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{tabSaved}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 14px">
+          <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 10px; background: #E6F4F1; color: #0F5E57; display: inline-flex; align-items: center; justify-content: center; font-weight: 700">NT</span>
+          <div style="flex: 1; min-width: 0"><a href="JobDetail.dc.html" style="font-size: 16px; font-weight: 600; color: #101828">Frontend Engineer</a><p style="margin: 2px 0 0; font-size: 14px; color: #475467">Northwind Tech · Remote · Singapore only · Full-time · Mid-level</p></div>
+          <a href="JobDetail.dc.html" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #2448C2; color: #fff; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">Apply</a>
+          <button type="button" style="height: 40px; padding: 0 12px; border: 1px solid #D0D5DD; border-radius: 8px; background: #fff; font-size: 14px; font-weight: 600; color: #344054">Remove</button>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 14px">
+          <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 10px; background: #F2F4F7; color: #667085; display: inline-flex; align-items: center; justify-content: center; font-weight: 700">HS</span>
+          <div style="flex: 1; min-width: 0"><span style="font-size: 16px; font-weight: 600; color: #475467">Full-stack Developer</span><p style="margin: 2px 0 0; font-size: 14px; color: #667085">Harbour Systems · Sydney, Australia · <strong style="color: #B54708; font-weight: 600">No longer available</strong></p></div>
+          <button type="button" style="height: 40px; padding: 0 12px; border: 1px solid #D0D5DD; border-radius: 8px; background: #fff; font-size: 14px; font-weight: 600; color: #344054">Remove</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{tabApps}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; overflow: hidden">
+        <div class="row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #F2F4F7"><div style="flex: 1 1 260px"><a href="JobDetail.dc.html" style="font-weight: 600; color: #101828">Senior React Developer</a><p style="margin: 2px 0 0; font-size: 13px; color: #667085">Lumen Digital · applied today</p></div><span style="font-size: 13px; color: #475467">Dilnoza_Perera_CV_2026.pdf</span></div>
+        <div class="row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px"><div style="flex: 1 1 260px"><span style="font-weight: 600">Backend Engineer (Node.js)</span><p style="margin: 2px 0 0; font-size: 13px; color: #667085">BrightPath BPO · applied 14 Aug 2026</p></div><span style="font-size: 13px; color: #475467">Dilnoza_Perera_Backend_CV.docx</span></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{tabAlerts}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+          <div style="flex: 1 1 260px"><p style="margin: 0; font-weight: 600">React · Singapore · Mid-level, Senior</p><p style="margin: 2px 0 0; font-size: 13px; color: #667085">Last sent yesterday with 3 new jobs. We never send empty digests.</p></div>
+          <label style="font-size: 13px; color: #475467; display: flex; align-items: center; gap: 8px">Frequency
+            <select style="height: 36px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 14px"><option>Daily</option><option>Weekly</option></select></label>
+          <button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D0D5DD; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 600; color: #344054">Pause</button>
+          <button type="button" style="height: 36px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #B42318">Delete</button>
+        </div>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #667085">Create alerts from any search: <a href="Main.dc.html">Find jobs → Email me jobs like these</a>.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{tabCvs}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #F2F4F7"><span style="font-size: 11px; font-weight: 700; color: #B42318; background: #FDECEC; padding: 4px 6px; border-radius: 4px">PDF</span><div style="flex: 1"><p style="margin: 0; font-weight: 600; font-size: 14px">Dilnoza_Perera_CV_2026.pdf</p><p style="margin: 2px 0 0; font-size: 12px; color: #667085">3 Nov 2026 · 182 KB · used for 2 applications</p></div><button type="button" style="height: 36px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #344054">Remove</button></div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 20px"><span style="font-size: 11px; font-weight: 700; color: #1A3591; background: #E8EEFF; padding: 4px 6px; border-radius: 4px">DOCX</span><div style="flex: 1"><p style="margin: 0; font-weight: 600; font-size: 14px">Dilnoza_Perera_Backend_CV.docx</p><p style="margin: 2px 0 0; font-size: 12px; color: #667085">14 Aug 2026 · 96 KB · used for 1 application</p></div><button type="button" style="height: 36px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #344054">Remove</button></div>
+        </div>
+        <button type="button" style="border: 1.5px dashed #D0D5DD; border-radius: 12px; background: #FCFCFD; padding: 20px; font-size: 14px; color: #475467; cursor: pointer"><strong style="color: #2448C2">Upload a CV</strong> — PDF, DOCX or DOC, up to 5 MB</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{tabAccount}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 20px">
+          <h2 style="margin: 0 0 4px; font-size: 16px">Sign-in methods</h2>
+          <p style="margin: 0 0 12px; font-size: 14px; color: #475467">Any of these signs you in to this same account.</p>
+          <p style="margin: 0; font-size: 14px">LinkedIn · <span style="color: #146C2E; font-weight: 600">connected</span> &nbsp;&nbsp; Google · <span style="color: #146C2E; font-weight: 600">connected</span> &nbsp;&nbsp; Microsoft · <span style="color: #667085">not used yet</span></p>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #F3C7C3; border-radius: 12px; padding: 20px">
+          <h2 style="margin: 0 0 4px; font-size: 16px; color: #B42318">Delete my account</h2>
+          <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: #475467">Permanently deletes your profile, every CV, saved jobs and alerts within 24 hours. Companies keep only an anonymous record that an application was made. You'll be asked to sign in again to confirm.</p>
+          <sc-if value="{{confirmDelete}}" hint-placeholder-val="{{ false }}">
+            <div style="background: #FEF3F2; border-radius: 10px; padding: 14px; margin-bottom: 12px; font-size: 14px; color: #7A271A">Type <strong>DELETE</strong> to confirm. This can't be undone.
+              <input aria-label="Type DELETE to confirm" style="display: block; margin-top: 8px; height: 40px; width: 220px; border: 1px solid #F3C7C3; border-radius: 8px; padding: 0 10px; font: inherit"></div>
+          </sc-if>
+          <button type="button" onClick="{{askDelete}}" style="height: 40px; padding: 0 16px; border: 1px solid #D92D20; border-radius: 8px; background: #FFFFFF; color: #B42318; font-size: 14px; font-weight: 600; cursor: pointer">{{deleteLabel}}</button>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+const TABS=[['saved','Saved jobs','2'],['apps','Applications','2'],['alerts','Job alerts','1'],['cvs','My CVs','2'],['account','Account','']];
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={tab:'saved',confirm:false};}
+  renderVals(){const s=this.state;
+    return{tabs:TABS.map(([k,l,c])=>({label:l,count:c,on:s.tab===k,fg:s.tab===k?'#1A3591':'#475467',line:s.tab===k?'inset 0 -2px 0 #2448C2':'none',pick:()=>this.setState({tab:k})})),
+      tabSaved:s.tab==='saved',tabApps:s.tab==='apps',tabAlerts:s.tab==='alerts',tabCvs:s.tab==='cvs',tabAccount:s.tab==='account',
+      confirmDelete:s.confirm,deleteLabel:s.confirm?'Sign in again and delete':'Delete my account',askDelete:()=>this.setState({confirm:true})};}
+}
+</script>
+</body>
+</html>

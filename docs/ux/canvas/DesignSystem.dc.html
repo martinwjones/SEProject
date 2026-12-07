@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design system — Awesome Job Board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #101828; background: #FFFFFF; padding: 48px 56px 56px; box-sizing: border-box">
+  <h1 style="margin: 0 0 6px; font-size: 32px; letter-spacing: -0.01em">Awesome Job Board — design system</h1>
+  <p style="margin: 0 0 36px; font-size: 15px; color: #475467; max-width: 760px">One system, three portals. The public portal is airy and mobile-first. The partner portal adds a sidebar and tables. The admin portal uses a dark sidebar and denser rows, so staff always know which tool they're in.</p>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 40px">
+    <section>
+      <h2 style="margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #475467">Colour</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <div><div style="height: 56px; border-radius: 10px; background: #2448C2"></div><p style="margin: 6px 0 0; font-size: 13px; font-weight: 600">Primary</p><p style="margin: 0; font-size: 12px; color: #667085">#2448C2 · 7.4:1</p></div>
+        <div><div style="height: 56px; border-radius: 10px; background: #101828"></div><p style="margin: 6px 0 0; font-size: 13px; font-weight: 600">Ink</p><p style="margin: 0; font-size: 12px; color: #667085">#101828</p></div>
+        <div><div style="height: 56px; border-radius: 10px; background: #475467"></div><p style="margin: 6px 0 0; font-size: 13px; font-weight: 600">Secondary text</p><p style="margin: 0; font-size: 12px; color: #667085">#475467 · 7.6:1</p></div>
+        <div><div style="height: 56px; border-radius: 10px; background: #667085"></div><p style="margin: 6px 0 0; font-size: 13px; font-weight: 600">Muted text</p><p style="margin: 0; font-size: 12px; color: #667085">#667085 · 4.8:1</p></div>
+        <div><div style="height: 56px; border-radius: 10px; background: #F6F7F9; border: 1px solid #E4E7EC"></div><p style="margin: 6px 0 0; font-size: 13px; font-weight: 600">Canvas</p><p style="margin: 0; font-size: 12px; color: #667085">#F6F7F9</p></div>
+        <div><div style="height: 56px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E4E7EC"></div><p style="margin: 6px 0 0; font-size: 13px; font-weight: 600">Surface</p><p style="margin: 0; font-size: 12px; color: #667085">#FFFFFF</p></div>
+        <div><div style="height: 56px; border-radius: 10px; background: #E4E7EC"></div><p style="margin: 6px 0 0; font-size: 13px; font-weight: 600">Border</p><p style="margin: 0; font-size: 12px; color: #667085">#E4E7EC</p></div>
+        <div><div style="height: 56px; border-radius: 10px; background: #EEF2FF"></div><p style="margin: 6px 0 0; font-size: 13px; font-weight: 600">Primary tint</p><p style="margin: 0; font-size: 12px; color: #667085">#EEF2FF</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 style="margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #475467">Type — Inter</h2>
+      <p style="margin: 0 0 10px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Page title 28/700</p>
+      <p style="margin: 0 0 10px; font-size: 18px; font-weight: 600">Section 18/600</p>
+      <p style="margin: 0 0 10px; font-size: 16px; font-weight: 600">Card title 16/600</p>
+      <p style="margin: 0 0 10px; font-size: 15px; line-height: 1.6; color: #344054">Body 15/400, 1.6 line height — job descriptions and long text.</p>
+      <p style="margin: 0 0 10px; font-size: 14px; color: #475467">UI text 14/400–600 — tables, forms, buttons.</p>
+      <p style="margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #667085">Label 12/600 caps</p>
+    </section>
+
+    <section>
+      <h2 style="margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #475467">Application status (fixed enum)</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px">
+        <span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #F2F4F7; color: #344054">New</span>
+        <span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #E8EEFF; color: #2445A8">Reviewed</span>
+        <span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #E7F6EC; color: #146C2E">Shortlisted</span>
+        <span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #FDECEC; color: #B42318">Rejected</span>
+        <span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #FFF1E6; color: #B54708">Selected</span>
+      </div>
+      <p style="margin: 0 0 20px; font-size: 13px; color: #475467">Grey / blue / green / red / orange, as the brief asks. Every badge also shows its word, so colour is never the only signal.</p>
+      <h2 style="margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #475467">Job status</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #F2F4F7; color: #344054">Draft</span>
+        <span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #E7F6EC; color: #146C2E">Active</span>
+        <span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #FFF6E5; color: #8A5300">Expired</span>
+        <span style="font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #FDECEC; color: #B42318">Taken down</span>
+      </div>
+    </section>
+
+    <section>
+      <h2 style="margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #475467">Controls</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px">
+        <button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2448C2; color: #fff; font-size: 15px; font-weight: 600">Primary</button>
+        <button type="button" style="height: 44px; padding: 0 18px; border: 1px solid #D0D5DD; border-radius: 10px; background: #fff; color: #344054; font-size: 15px; font-weight: 600">Secondary</button>
+        <button type="button" style="height: 44px; padding: 0 18px; border: 1px solid #D92D20; border-radius: 10px; background: #fff; color: #B42318; font-size: 15px; font-weight: 600">Destructive</button>
+        <button type="button" disabled style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #E4E7EC; color: #667085; font-size: 15px; font-weight: 600">Disabled</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px">
+        <span style="height: 32px; padding: 0 12px; border: 1px solid #C7D3F6; border-radius: 999px; background: #EEF2FF; color: #1A3591; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center">Engineering ✕</span>
+        <span style="height: 36px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 999px; color: #344054; font-size: 14px; display: inline-flex; align-items: center">Filter chip</span>
+        <span style="font-size: 12px; font-weight: 500; color: #344054; background: #F2F4F7; padding: 4px 8px; border-radius: 6px">Tag</span>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; max-width: 360px">Field label<input placeholder="Placeholder" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+      <p style="margin: 10px 0 0; font-size: 13px; color: #475467">Radius 8 (controls), 10–12 (cards), 999 (chips). Spacing on a 4 px grid. Touch targets at least 44 px on mobile.</p>
+    </section>
+  </div>
+
+  <section style="margin-top: 44px">
+    <h2 style="margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #475467">Responsive behaviour</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <div style="border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px"><p style="margin: 0 0 4px; font-weight: 700">Mobile · 320–767 px</p><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #475467">Single column, jobs first. Filters collapse behind a "Filters" bar above the results and expand inline, with a "Show N jobs" button. Sticky Apply bar on job pages. Partner and admin tables scroll sideways; the sidebar becomes a top menu.</p></div>
+      <div style="border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px"><p style="margin: 0 0 4px; font-weight: 700">Tablet · 768–1199 px</p><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #475467">Filter sidebar appears next to results. Job detail stacks the Apply card above the description. KPI tiles wrap to 2 per row.</p></div>
+      <div style="border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px"><p style="margin: 0 0 4px; font-weight: 700">Desktop · 1200 px +</p><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #475467">Content max width 1200 px. Sticky Apply card beside the description. Slide-out panels for applicant detail keep the table in view.</p></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals(){return{};}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1305 @@
+openapi: 3.1.0
+info:
+  title: Awesome Job Board — Jobs Public API
+  version: 1.0.0
+  description: |
+    API for the public portal: anonymous job discovery plus authenticated job-seeker
+    features (CVs, applications, bookmarks, alerts, account deletion).
+    See docs/api-design.md §4. Errors use RFC 9457 Problem Details.
+  contact:
+    name: Awesome Job Board platform team
+servers:
+  - url: https://api.awesomejobs.example/public/v1
+    description: Production (APIM public gateway)
+  - url: https://localhost:8243/public/v1
+    description: Local dev container (APIM all-in-one)
+
+# WSO2 API Manager extensions — consumed by `apictl import api`, ignored by other tools.
+x-wso2-basePath: /public/v1
+x-wso2-production-endpoints:
+  urls: [http://job-service.internal:9090]
+x-wso2-throttling-tier: Unlimited
+x-wso2-cors:
+  corsConfigurationEnabled: true
+  accessControlAllowOrigins: [https://jobs.awesomejobs.example]
+  accessControlAllowCredentials: false
+  accessControlAllowHeaders: [authorization, content-type, idempotency-key, if-match]
+  accessControlAllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+x-wso2-response-cache:
+  enabled: true
+  cacheTimeoutInSeconds: 60
+
+tags:
+  - name: Jobs
+    description: Anonymous job discovery
+  - name: Companies
+    description: Public company profiles
+  - name: Profile
+    description: Signed-in seeker profile and account deletion
+  - name: CVs
+    description: Seeker CV library
+  - name: Applications
+    description: Applying to jobs
+  - name: Bookmarks
+    description: Saved jobs
+  - name: Alerts
+    description: Email job alerts
+
+security:
+  - oauth2: []
+
+paths:
+  /jobs:
+    get:
+      tags: [Jobs]
+      operationId: searchJobs
+      summary: Search active jobs
+      description: |
+        Returns active jobs only, newest first, with disjunctive facet counts.
+        Filter params mirror the SPA URL so shared links reproduce the same view. (UC-PUB-001, UC-PUB-002)
+      security: [{}]
+      x-wso2-throttling-tier: Anon60PerMin
+      parameters:
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/Location'
+        - $ref: '#/components/parameters/Country'
+        - $ref: '#/components/parameters/Category'
+        - $ref: '#/components/parameters/Type'
+        - $ref: '#/components/parameters/Level'
+        - $ref: '#/components/parameters/WorkArrangement'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Search results
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlPublic'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobSearchResult'
+              examples:
+                reactSingapore:
+                  $ref: '#/components/examples/JobSearchResult'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /jobs/{jobId}:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [Jobs]
+      operationId: getJob
+      summary: Get job detail
+      description: |
+        Full job detail. When a token is supplied, `viewer` reports bookmark/applied state.
+        Expired or taken-down jobs return 410 so the SPA can show "no longer accepting applications". (UC-PUB-003)
+      security:
+        - {}
+        - oauth2: []
+      responses:
+        '200':
+          description: Job detail
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlPublic'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/JobClosed'
+  /facets:
+    get:
+      tags: [Jobs]
+      operationId: getFacets
+      summary: Reference values with counts for active jobs
+      security: [{}]
+      responses:
+        '200':
+          description: Facet values
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlPublic'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Facets'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /locations:
+    get:
+      tags: [Jobs]
+      operationId: suggestLocations
+      summary: Location autocomplete from active jobs
+      security: [{}]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Prefix typed by the user (min 2 chars)
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 100
+      responses:
+        '200':
+          description: Matching locations
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 10
+                    items:
+                      type: object
+                      required: [label, jobCount]
+                      properties:
+                        label:
+                          type: string
+                          examples: [Singapore]
+                        city:
+                          type: [string, 'null']
+                        region:
+                          type: [string, 'null']
+                        country:
+                          type: [string, 'null']
+                        jobCount:
+                          type: integer
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+  /companies/{companyId}:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+    get:
+      tags: [Companies]
+      operationId: getCompany
+      summary: Public company profile
+      security: [{}]
+      responses:
+        '200':
+          description: Company profile
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlPublic'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyPublic'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /me:
+    get:
+      tags: [Profile]
+      operationId: getMe
+      summary: Current seeker profile
+      security:
+        - oauth2: [seeker:profile]
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeekerProfile'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+    delete:
+      tags: [Profile]
+      operationId: deleteMe
+      summary: Request account deletion (Right to be Forgotten)
+      description: |
+        Disables login immediately and queues a purge completed within 24 h (UC-PUB-010).
+        Requires a recent authentication (`auth_time` ≤ 5 minutes), otherwise 401 with code `REAUTH_REQUIRED`.
+      security:
+        - oauth2: [seeker:profile]
+      responses:
+        '202':
+          description: Deletion request accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requestId, requestedAt, completeBy]
+                properties:
+                  requestId:
+                    $ref: '#/components/schemas/Id'
+                  requestedAt:
+                    type: string
+                    format: date-time
+                  completeBy:
+                    type: string
+                    format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /me/cvs:
+    get:
+      tags: [CVs]
+      operationId: listMyCvs
+      summary: List my CVs
+      security:
+        - oauth2: [seeker:cv]
+      responses:
+        '200':
+          description: CV library, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Cv'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+    post:
+      tags: [CVs]
+      operationId: uploadCv
+      summary: Upload a CV
+      description: |
+        PDF, DOCX or DOC up to 5 MB. Extension, MIME type and magic bytes are validated;
+        malware scan runs asynchronously (`scanStatus: pending`). (UC-PUB-006)
+      security:
+        - oauth2: [seeker:cv]
+      x-wso2-throttling-tier: Upload10PerMin
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  contentMediaType: application/octet-stream
+                  description: The CV file
+            encoding:
+              file:
+                contentType: application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/msword
+      responses:
+        '201':
+          description: CV stored
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cv'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '413':
+          $ref: '#/components/responses/FileTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedFileType'
+        '422':
+          $ref: '#/components/responses/BusinessRule'
+  /me/cvs/{cvId}:
+    parameters:
+      - $ref: '#/components/parameters/CvId'
+    delete:
+      tags: [CVs]
+      operationId: deleteMyCv
+      summary: Remove a CV from my library
+      description: The file is retained while an existing application references it.
+      security:
+        - oauth2: [seeker:cv]
+      responses:
+        '204':
+          description: Removed
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /jobs/{jobId}/applications:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    post:
+      tags: [Applications]
+      operationId: applyToJob
+      summary: Apply to a job
+      description: |
+        Creates an application with status `new` using one of the seeker's CVs.
+        A confirmation email and CV ingestion event are queued via the outbox. (UC-PUB-007)
+      security:
+        - oauth2: [seeker:apply]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyRequest'
+            examples:
+              apply:
+                value:
+                  cvId: 01938a30-0a0b-7c0d-8e0f-101112131415
+      responses:
+        '201':
+          description: Application submitted
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyApplication'
+              examples:
+                created:
+                  value:
+                    id: 01938a31-2a2b-7c2d-8e2f-303132333435
+                    job:
+                      id: 01938a2e-7c4b-7d2a-9f1e-2b3c4d5e6f70
+                      slug: senior-react-developer
+                      title: Senior React Developer
+                      companyName: Lumen Digital
+                      available: true
+                    appliedAt: '2026-12-07T09:30:00Z'
+                    cv:
+                      id: 01938a30-0a0b-7c0d-8e0f-101112131415
+                      filename: Dilnoza_Perera_CV.pdf
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Already applied to this job
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Problem'
+                  - type: object
+                    properties:
+                      appliedAt:
+                        type: string
+                        format: date-time
+              examples:
+                alreadyApplied:
+                  value:
+                    type: https://api.awesomejobs.example/problems/already-applied
+                    title: Already applied
+                    status: 409
+                    code: ALREADY_APPLIED
+                    detail: You applied to this job on 3 Dec 2026.
+                    appliedAt: '2026-12-03T14:02:00Z'
+        '410':
+          $ref: '#/components/responses/JobClosed'
+        '422':
+          $ref: '#/components/responses/BusinessRule'
+  /me/applications:
+    get:
+      tags: [Applications]
+      operationId: listMyApplications
+      summary: List my applications
+      security:
+        - oauth2: [seeker:apply]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Applications, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MyApplication'
+                  nextCursor:
+                    $ref: '#/components/schemas/NextCursor'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /me/bookmarks:
+    get:
+      tags: [Bookmarks]
+      operationId: listBookmarks
+      summary: List saved jobs
+      security:
+        - oauth2: [seeker:bookmark]
+      responses:
+        '200':
+          description: Saved jobs, most recently saved first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Bookmark'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+  /me/bookmarks/{jobId}:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    put:
+      tags: [Bookmarks]
+      operationId: addBookmark
+      summary: Save a job (idempotent)
+      security:
+        - oauth2: [seeker:bookmark]
+      responses:
+        '204':
+          description: Saved
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Bookmarks]
+      operationId: removeBookmark
+      summary: Unsave a job
+      security:
+        - oauth2: [seeker:bookmark]
+      responses:
+        '204':
+          description: Removed
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /me/alerts:
+    get:
+      tags: [Alerts]
+      operationId: listAlerts
+      summary: List my email alerts
+      security:
+        - oauth2: [seeker:alert]
+      responses:
+        '200':
+          description: Alerts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Alert'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+    post:
+      tags: [Alerts]
+      operationId: createAlert
+      summary: Create an alert from search criteria
+      security:
+        - oauth2: [seeker:alert]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlertCreate'
+      responses:
+        '201':
+          description: Alert created
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alert'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+  /me/alerts/{alertId}:
+    parameters:
+      - name: alertId
+        in: path
+        required: true
+        description: Alert id
+        schema:
+          $ref: '#/components/schemas/Id'
+    patch:
+      tags: [Alerts]
+      operationId: updateAlert
+      summary: Change frequency or pause/resume an alert
+      security:
+        - oauth2: [seeker:alert]
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                frequency:
+                  $ref: '#/components/schemas/AlertFrequency'
+                status:
+                  type: string
+                  enum: [active, paused]
+                name:
+                  type: string
+                  maxLength: 100
+      responses:
+        '200':
+          description: Updated alert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alert'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Alerts]
+      operationId: deleteAlert
+      summary: Delete an alert
+      security:
+        - oauth2: [seeker:alert]
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /alerts/unsubscribe:
+    post:
+      tags: [Alerts]
+      operationId: unsubscribeAlert
+      summary: One-click unsubscribe from an email link
+      description: No login required; the signed token identifies the alert. (UC-PUB-009 A1)
+      security: [{}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+                  maxLength: 512
+      responses:
+        '204':
+          description: Unsubscribed (also returned for already-unsubscribed tokens)
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: WSO2 Identity Server / Asgardeo. Authorization Code + PKCE; social login federated to LinkedIn, Google, Microsoft.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.awesomejobs.example/oauth2/authorize
+          tokenUrl: https://login.awesomejobs.example/oauth2/token
+          refreshUrl: https://login.awesomejobs.example/oauth2/token
+          scopes:
+            seeker:profile: Read profile, delete account
+            seeker:cv: Manage own CVs
+            seeker:apply: Apply to jobs and list own applications
+            seeker:bookmark: Manage saved jobs
+            seeker:alert: Manage email alerts
+
+  parameters:
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      description: Job id (UUIDv7)
+      schema:
+        $ref: '#/components/schemas/Id'
+    CompanyId:
+      name: companyId
+      in: path
+      required: true
+      description: Company id
+      schema:
+        $ref: '#/components/schemas/Id'
+    CvId:
+      name: cvId
+      in: path
+      required: true
+      description: CV id
+      schema:
+        $ref: '#/components/schemas/Id'
+    Q:
+      name: q
+      in: query
+      description: Keywords matched against title, company and description
+      schema:
+        type: string
+        maxLength: 200
+    Location:
+      name: location
+      in: query
+      description: Free text matched against city, region or country name (e.g. "Manchester", "Singapore")
+      schema:
+        type: string
+        maxLength: 150
+    Country:
+      name: country
+      in: query
+      description: >-
+        ISO 3166-1 alpha-2 country the seeker wants to work in. Returns jobs located in
+        that country plus remote jobs open to people living there (remote scope worldwide,
+        or country/countries that include it).
+      schema:
+        type: string
+        pattern: '^[A-Z]{2}$'
+    Category:
+      name: category
+      in: query
+      description: Category code(s); repeat for multi-select
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/Code'
+    Type:
+      name: type
+      in: query
+      description: Job type code(s); repeat for multi-select
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/Code'
+    Level:
+      name: level
+      in: query
+      description: Job level code(s); repeat for multi-select
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/Code'
+    WorkArrangement:
+      name: workArrangement
+      in: query
+      description: Work arrangement code(s) — onsite, hybrid, remote; repeat for multi-select (sidebar filter group)
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/WorkArrangement'
+    Limit:
+      name: limit
+      in: query
+      description: Page size
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Cursor:
+      name: cursor
+      in: query
+      description: Opaque cursor from a previous `nextCursor`
+      schema:
+        type: string
+        maxLength: 512
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Client-generated key; retries with the same key return the original result
+      schema:
+        type: string
+        maxLength: 64
+
+  headers:
+    CacheControlPublic:
+      description: Gateway/browser caching for anonymous reads
+      schema:
+        type: string
+        examples: ['public, max-age=60']
+    Location:
+      description: URL of the created resource
+      schema:
+        type: string
+        format: uri-reference
+
+  schemas:
+    Id:
+      type: string
+      format: uuid
+      description: UUIDv7
+      examples: [01938a2e-7c4b-7d2a-9f1e-2b3c4d5e6f70]
+    Code:
+      type: string
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+      maxLength: 40
+      examples: [engineering]
+    NextCursor:
+      type: [string, 'null']
+      description: Pass as `cursor` to fetch the next page; null when no more results
+    TagRef:
+      type: object
+      required: [code, label]
+      properties:
+        code:
+          $ref: '#/components/schemas/Code'
+        label:
+          type: string
+    FacetValue:
+      allOf:
+        - $ref: '#/components/schemas/TagRef'
+        - type: object
+          required: [count]
+          properties:
+            count:
+              type: integer
+              minimum: 0
+    Facets:
+      type: object
+      description: Disjunctive counts — each group's counts ignore that group's own selection
+      required: [workArrangement, category, type, level]
+      properties:
+        workArrangement:
+          type: array
+          description: Codes onsite, hybrid, remote (labels On-site, Hybrid, Remote)
+          items:
+            $ref: '#/components/schemas/FacetValue'
+        category:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+        type:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+        level:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+    WorkArrangement:
+      type: string
+      enum: [onsite, hybrid, remote]
+    Location:
+      type: object
+      properties:
+        city:
+          type: [string, 'null']
+        region:
+          type: [string, 'null']
+        country:
+          type: [string, 'null']
+          pattern: '^[A-Z]{2}$'
+          description: ISO 3166-1 alpha-2. Always set on published jobs; clients render the name with Intl.DisplayNames
+    RemoteEligibility:
+      type: [object, 'null']
+      description: >-
+        Where candidates must live to be eligible. Present only when workArrangement is
+        remote (required to publish a remote job).
+        country = must live in location.country; countries = must live in one of
+        `countries`; worldwide = anywhere.
+      required: [scope]
+      properties:
+        scope:
+          type: string
+          enum: [country, countries, worldwide]
+        countries:
+          type: array
+          description: ISO 3166-1 alpha-2 codes. Required (non-empty) when scope is countries
+          items:
+            type: string
+            pattern: '^[A-Z]{2}$'
+          maxItems: 50
+    Salary:
+      type: [object, 'null']
+      description: >-
+        Optional pay range. The currency is chosen independently of the job's location
+        (e.g. a Singapore-based remote role paid in USD). Amounts are never converted;
+        clients always show the currency code.
+      required: [currency, period]
+      properties:
+        min:
+          type: [number, 'null']
+        max:
+          type: [number, 'null']
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        period:
+          type: string
+          enum: [hour, month, year]
+    CompanySummary:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        logoUrl:
+          type: [string, 'null']
+          format: uri
+          description: Public CDN URL (never an object key)
+    CompanyPublic:
+      allOf:
+        - $ref: '#/components/schemas/CompanySummary'
+        - type: object
+          required: [activeJobCount]
+          properties:
+            description:
+              type: [string, 'null']
+              maxLength: 500
+            websiteUrl:
+              type: [string, 'null']
+              format: uri
+            activeJobCount:
+              type: integer
+    JobCard:
+      type: object
+      required: [id, slug, title, company, location, category, type, level, postedAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        slug:
+          type: string
+        title:
+          type: string
+          maxLength: 150
+        company:
+          $ref: '#/components/schemas/CompanySummary'
+        location:
+          $ref: '#/components/schemas/Location'
+        workArrangement:
+          oneOf:
+            - $ref: '#/components/schemas/WorkArrangement'
+            - type: 'null'
+        remoteEligibility:
+          $ref: '#/components/schemas/RemoteEligibility'
+        salary:
+          $ref: '#/components/schemas/Salary'
+        category:
+          $ref: '#/components/schemas/TagRef'
+        type:
+          $ref: '#/components/schemas/TagRef'
+        level:
+          $ref: '#/components/schemas/TagRef'
+        postedAt:
+          type: string
+          format: date-time
+        isNew:
+          type: boolean
+          description: Posted within the last 48 hours
+    EditorJsDocument:
+      type: object
+      description: Editor.js output (https://editorjs.io/saving-data)
+      required: [blocks]
+      properties:
+        time:
+          type: integer
+          format: int64
+        version:
+          type: string
+        blocks:
+          type: array
+          maxItems: 500
+          items:
+            type: object
+            required: [type, data]
+            properties:
+              id:
+                type: string
+              type:
+                type: string
+                enum: [paragraph, header, list, code, quote, table, delimiter]
+              data:
+                type: object
+                additionalProperties: true
+    JobDetail:
+      allOf:
+        - $ref: '#/components/schemas/JobCard'
+        - type: object
+          required: [description, company]
+          properties:
+            description:
+              $ref: '#/components/schemas/EditorJsDocument'
+            company:
+              $ref: '#/components/schemas/CompanyPublic'
+            expiresAt:
+              type: string
+              format: date-time
+            shareUrl:
+              type: string
+              format: uri
+            viewer:
+              type: [object, 'null']
+              description: Present only when a valid seeker token is supplied
+              properties:
+                bookmarked:
+                  type: boolean
+                applied:
+                  type: boolean
+                appliedAt:
+                  type: [string, 'null']
+                  format: date-time
+    JobSearchResult:
+      type: object
+      required: [items, facets, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobCard'
+        facets:
+          $ref: '#/components/schemas/Facets'
+        total:
+          type: integer
+          minimum: 0
+        nextCursor:
+          $ref: '#/components/schemas/NextCursor'
+    SeekerProfile:
+      type: object
+      required: [id, name, email, linkedProviders]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        photoUrl:
+          type: [string, 'null']
+          format: uri
+        linkedProviders:
+          type: array
+          items:
+            type: string
+            enum: [linkedin, google, microsoft]
+    Cv:
+      type: object
+      required: [id, filename, sizeBytes, mimeType, uploadedAt, scanStatus, processingStatus]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        filename:
+          type: string
+          maxLength: 255
+          examples: [Dilnoza_Perera_CV.pdf]
+        sizeBytes:
+          type: integer
+          minimum: 1
+          maximum: 5242880
+        mimeType:
+          type: string
+          enum:
+            - application/pdf
+            - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+            - application/msword
+        uploadedAt:
+          type: string
+          format: date-time
+        scanStatus:
+          type: string
+          enum: [pending, clean, rejected]
+        processingStatus:
+          type: string
+          enum: [processing, indexed, failed]
+        usedForApplications:
+          type: integer
+          minimum: 0
+    ApplyRequest:
+      type: object
+      required: [cvId]
+      properties:
+        cvId:
+          $ref: '#/components/schemas/Id'
+    MyApplication:
+      type: object
+      required: [id, job, appliedAt, cv]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        job:
+          type: object
+          required: [id, slug, title, companyName, available]
+          properties:
+            id:
+              $ref: '#/components/schemas/Id'
+            slug:
+              type: string
+            title:
+              type: string
+            companyName:
+              type: string
+            available:
+              type: boolean
+              description: False once the job has expired or been taken down
+        appliedAt:
+          type: string
+          format: date-time
+        cv:
+          type: object
+          required: [id, filename]
+          properties:
+            id:
+              $ref: '#/components/schemas/Id'
+            filename:
+              type: string
+    Bookmark:
+      type: object
+      required: [job, savedAt, available]
+      properties:
+        job:
+          $ref: '#/components/schemas/JobCard'
+        savedAt:
+          type: string
+          format: date-time
+        available:
+          type: boolean
+          description: False when the job is no longer active (Apply disabled)
+    AlertFrequency:
+      type: string
+      enum: [daily, weekly]
+    AlertCriteria:
+      type: object
+      properties:
+        keywords:
+          type: [string, 'null']
+          maxLength: 200
+        location:
+          type: [string, 'null']
+          maxLength: 150
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Code'
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/Code'
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Code'
+    AlertCreate:
+      type: object
+      required: [criteria, frequency]
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          description: Optional; auto-generated from criteria if omitted
+        criteria:
+          $ref: '#/components/schemas/AlertCriteria'
+        frequency:
+          $ref: '#/components/schemas/AlertFrequency'
+    Alert:
+      type: object
+      required: [id, name, criteria, frequency, status, createdAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        criteria:
+          $ref: '#/components/schemas/AlertCriteria'
+        frequency:
+          $ref: '#/components/schemas/AlertFrequency'
+        status:
+          type: string
+          enum: [active, paused, bounced]
+        lastSentAt:
+          type: [string, 'null']
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          examples: [VALIDATION_FAILED]
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+  responses:
+    ValidationFailed:
+      description: Request validation failed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://api.awesomejobs.example/problems/validation-failed
+            title: Validation failed
+            status: 400
+            code: VALIDATION_FAILED
+            errors:
+              - field: limit
+                message: must be ≤ 100
+    Unauthenticated:
+      description: Missing, expired or insufficiently recent token
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    JobClosed:
+      description: Job expired or taken down
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://api.awesomejobs.example/problems/job-closed
+            title: This job is no longer accepting applications
+            status: 410
+            code: JOB_CLOSED
+    FileTooLarge:
+      description: File exceeds 5 MB
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnsupportedFileType:
+      description: Not a PDF, DOCX or DOC (extension, MIME and magic bytes must agree)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    BusinessRule:
+      description: Business rule failed (e.g. FILE_REJECTED, CV not usable)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    RateLimited:
+      description: Throttling tier exceeded
+      headers:
+        Retry-After:
+          description: Seconds to wait
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+
+  examples:
+    JobSearchResult:
+      summary: React jobs in Singapore, mid/senior
+      value:
+        items:
+          - id: 01938a2e-7c4b-7d2a-9f1e-2b3c4d5e6f70
+            slug: senior-react-developer
+            title: Senior React Developer
+            company:
+              id: 01938a2e-1111-7d2a-9f1e-2b3c4d5e6f70
+              name: Lumen Digital
+              logoUrl: https://cdn.awesomejobs.example/logos/lumen.png
+            location:
+              city: Singapore
+              region: null
+              country: SG
+            workArrangement: hybrid
+            salary:
+              min: 7000
+              max: 9500
+              currency: SGD
+              period: month
+            category:
+              code: engineering
+              label: Engineering
+            type:
+              code: full-time
+              label: Full-time
+            level:
+              code: senior
+              label: Senior
+            postedAt: '2026-12-05T08:12:00Z'
+            isNew: true
+        facets:
+          workArrangement:
+            - code: remote
+              label: Remote
+              count: 9
+            - code: hybrid
+              label: Hybrid
+              count: 15
+            - code: onsite
+              label: On-site
+              count: 9
+          category:
+            - code: engineering
+              label: Engineering
+              count: 42
+            - code: design
+              label: Design
+              count: 7
+          type:
+            - code: full-time
+              label: Full-time
+              count: 38
+          level:
+            - code: mid-level
+              label: Mid-level
+              count: 19
+            - code: senior
+              label: Senior
+              count: 14
+        total: 33
+        nextCursor: eyJwIjoiMjAyNi0xMi0wNVQwODoxMjowMFoiLCJpIjoiMDFKRVg5In0

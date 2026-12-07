@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin — all jobs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2448C2;text-decoration:none}a:hover{color:#1A3591}
+button,select,input{font-family:inherit}
+.nv:hover{background:#1D2939}
+.tr:hover{background:#F9FAFB}
+.ib:hover{background:#F2F4F7}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #101828; min-height: 100vh; background: #F6F7F9; display: flex; flex-wrap: wrap">
+  <nav aria-label="Admin portal" style="flex: 1 1 220px; max-width: 232px; background: #101828; color: #D0D5DD; padding: 18px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 16px">
+      <span style="width: 28px; height: 28px; border-radius: 7px; background: #2448C2; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg></span>
+      <span style="font-weight: 700; color: #FFFFFF; font-size: 15px">Admin</span>
+      <span style="margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #FEC84B; border: 1px solid #7A5A00; padding: 2px 6px; border-radius: 4px">INTERNAL</span>
+    </div>
+    <a href="AdminJobs.dc.html" class="nv" style="height: 38px; padding: 0 10px; display: flex; align-items: center; border-radius: 8px; color: #FFFFFF; background: #1D2939; font-size: 14px; font-weight: 600">Jobs</a>
+    <a href="PartnerApplicants.dc.html" class="nv" style="height: 38px; padding: 0 10px; display: flex; align-items: center; border-radius: 8px; color: #D0D5DD; font-size: 14px">Applicants</a>
+    <a href="AdminOnboarding.dc.html" class="nv" style="height: 38px; padding: 0 10px; display: flex; align-items: center; border-radius: 8px; color: #D0D5DD; font-size: 14px">Companies &amp; partners</a>
+    <a href="AdminJobs.dc.html" class="nv" style="height: 38px; padding: 0 10px; display: flex; align-items: center; border-radius: 8px; color: #D0D5DD; font-size: 14px">Tags</a>
+    <a href="AdminJobs.dc.html" class="nv" style="height: 38px; padding: 0 10px; display: flex; align-items: center; border-radius: 8px; color: #D0D5DD; font-size: 14px">Audit log</a>
+    <p style="margin: auto 8px 0; padding-top: 14px; border-top: 1px solid #344054; font-size: 12px; color: #98A2B3">Jennifer Fernando<br>Platform Admin · MFA on</p>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 24px 28px 48px; box-sizing: border-box">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px">
+      <div><h1 style="margin: 0 0 2px; font-size: 22px">All jobs</h1><p style="margin: 0; font-size: 13px; color: #475467">Every company, every status. Hidden jobs stay here for reporting and reinstating.</p></div>
+      <button type="button" style="height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: #2448C2; color: #FFFFFF; font-size: 14px; font-weight: 600">New job for a company</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px">
+      <sc-for list="{{views}}" as="v" hint-placeholder-count="4">
+        <button type="button" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="text-align: left; padding: 14px 16px; border-radius: 12px; cursor: pointer; background: #FFFFFF; border: {{v.border}}">
+          <span style="display: block; font-size: 13px; color: #475467; font-weight: 500">{{v.label}}</span>
+          <span style="display: block; font-size: 24px; font-weight: 700; margin-top: 4px; color: {{v.fg}}">{{v.count}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #F2F4F7; align-items: center">
+        <label style="flex: 1 1 220px; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 1px solid #D0D5DD; border-radius: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input aria-label="Search jobs" placeholder="Search title" style="flex: 1; border: 0; outline: none; font-size: 14px"></label>
+        <label style="font-size: 13px; color: #475467; display: flex; align-items: center; gap: 6px">Company<select style="height: 36px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 8px; font-size: 13px; background: #fff"><option>All companies (14)</option><option>BrightPath BPO</option><option>Lumen Digital</option></select></label>
+        <label style="font-size: 13px; color: #475467; display: flex; align-items: center; gap: 6px">Posted by<select style="height: 36px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 8px; font-size: 13px; background: #fff"><option>Anyone</option><option>Partner users</option><option>Platform admins</option></select></label>
+      </div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; min-width: 900px">
+          <thead><tr style="text-align: left; color: #475467; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; background: #FCFCFD">
+            <th scope="col" style="padding: 9px 16px; font-weight: 600">Job</th><th scope="col" style="padding: 9px 10px; font-weight: 600">Company</th><th scope="col" style="padding: 9px 10px; font-weight: 600">Posted by</th><th scope="col" style="padding: 9px 10px; font-weight: 600">Tags</th><th scope="col" style="padding: 9px 10px; font-weight: 600">Status</th><th scope="col" style="padding: 9px 10px; font-weight: 600">Expires</th><th scope="col" style="padding: 9px 10px; font-weight: 600">Applicants</th><th scope="col" style="padding: 9px 16px; font-weight: 600; text-align: right">Actions</th></tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+              <tr class="tr" style="border-top: 1px solid #F2F4F7">
+                <td style="padding: 10px 16px; font-weight: 600">{{r.title}}</td>
+                <td style="padding: 10px; color: #344054">{{r.company}}</td>
+                <td style="padding: 10px; color: #475467">{{r.by}}</td>
+                <td style="padding: 10px; color: {{r.tagFg}}; font-weight: {{r.tagW}}">{{r.tags}}</td>
+                <td style="padding: 10px"><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{r.sBg}}; color: {{r.sFg}}">{{r.status}}</span></td>
+                <td style="padding: 10px; color: {{r.expFg}}; white-space: nowrap">{{r.expires}}</td>
+                <td style="padding: 10px; white-space: nowrap"><a href="PartnerApplicants.dc.html" style="font-weight: 600">{{r.apps}}</a></td>
+                <td style="padding: 10px 16px; text-align: right; white-space: nowrap"><button type="button" onClick="{{r.edit}}" class="ib" style="height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font-size: 13px; font-weight: 600; color: #344054; cursor: pointer">Edit</button><button type="button" class="ib" style="height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; color: {{r.actFg}}">{{r.act}}</button></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: rgba(16,24,40,.3); z-index: 8"></div>
+    <aside role="dialog" aria-modal="true" aria-labelledby="ed-h" style="position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 440px; background: #FFFFFF; z-index: 9; box-shadow: -12px 0 40px rgba(16,24,40,.16); display: flex; flex-direction: column">
+      <div style="padding: 18px 22px; border-bottom: 1px solid #E4E7EC; display: flex; justify-content: space-between; align-items: center"><h2 id="ed-h" style="margin: 0; font-size: 17px">Edit job</h2><button type="button" aria-label="Close" onClick="{{close}}" class="ib" style="width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <div style="padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; overflow: auto">
+        <sc-if value="{{isPartnerJob}}" hint-placeholder-val="{{ true }}">
+          <div role="note" style="background: #FFF6E5; border: 1px solid #F5D9A8; border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; color: #7A4A00"><strong>Admin override.</strong> {{editCompany}} posted this job. Your changes go live immediately and are recorded in the audit log.</div>
+        </sc-if>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Title<input value="{{editTitle}}" style="height: 40px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 10px; font-size: 14px"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Job level <span style="color: #B42318; font-size: 12px">Required before it can go live</span><select style="height: 40px; border: 1px solid #F04438; border-radius: 8px; padding: 0 8px; font-size: 14px; background: #fff"><option>Choose a level…</option><option>Junior</option><option>Mid-level</option><option>Senior</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500">Expiry date<input type="date" style="height: 40px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 10px; font-size: 14px"></label>
+      </div>
+      <div style="margin-top: auto; padding: 14px 22px; border-top: 1px solid #E4E7EC; display: flex; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{close}}" style="height: 38px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 8px; background: #fff; font-size: 14px; font-weight: 600; cursor: pointer">Cancel</button><button type="button" onClick="{{close}}" style="height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: #2448C2; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer">Save changes</button></div>
+    </aside>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+const ST={active:['Active','#E7F6EC','#146C2E'],draft:['Draft','#F2F4F7','#344054'],expired:['Expired','#FFF6E5','#8A5300'],taken_down:['Taken down','#FDECEC','#B42318']};
+const R=[
+{id:1,title:'Payroll Specialist',company:'BrightPath BPO',by:'James Carter (partner)',tags:'Missing level',missing:true,status:'draft',expires:'—',apps:'—'},
+{id:2,title:'Store Manager',company:'Harbour Retail',by:'Platform admin',tags:'Missing category, level',missing:true,status:'draft',expires:'—',apps:'—'},
+{id:3,title:'Team Lead, Customer Operations',company:'BrightPath BPO',by:'Nadeeka W. (partner)',tags:'Operations · Full-time · Lead',status:'active',expires:'in 4 days',soon:true,apps:'2 new / 27'},
+{id:4,title:'Senior React Developer',company:'Lumen Digital',by:'Platform admin',tags:'Engineering · Full-time · Senior',status:'active',expires:'in 6 days',soon:true,apps:'12 new / 12'},
+{id:5,title:'Customer Success Associate',company:'BrightPath BPO',by:'Nadeeka W. (partner)',tags:'BPO · Full-time · Junior',status:'active',expires:'in 54 days',apps:'9 new / 41'},
+{id:6,title:'Night Shift Agent (Spanish)',company:'BrightPath BPO',by:'James Carter (partner)',tags:'BPO · Part-time · Junior',status:'taken_down',expires:'—',apps:'0 new / 31'},
+{id:7,title:'Graduate Software Engineer',company:'Harbour Systems',by:'Platform admin',tags:'Engineering · Full-time · Junior',status:'expired',expires:'30 Nov 2026',apps:'0 new / 64'}];
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={view:'attention',edit:null};}
+  renderVals(){const s=this.state;
+    const V=[['attention','Needs tags',r=>r.missing,'#B42318'],['soon','Expiring in 7 days',r=>r.soon,'#B54708'],['hidden','Expired & taken down',r=>r.status==='expired'||r.status==='taken_down','#344054'],['all','All jobs',()=>true,'#101828']];
+    const cur=V.find(v=>v[0]===s.view);const e=R.find(r=>r.id===s.edit);
+    return{views:V.map(v=>({label:v[1],count:v[0]==='all'?'1,204':R.filter(v[2]).length,fg:v[3],on:s.view===v[0],border:s.view===v[0]?'2px solid #2448C2':'1px solid #E4E7EC',pick:()=>this.setState({view:v[0]})})),
+      rows:R.filter(cur[2]).map(r=>{const st=ST[r.status];return Object.assign({},r,{status:st[0],sBg:st[1],sFg:st[2],tagFg:r.missing?'#B42318':'#475467',tagW:r.missing?'600':'400',expFg:r.soon?'#B54708':'#475467',
+        act:r.status==='active'?'Take down':(r.status==='draft'?'Publish':'Reinstate'),actFg:r.status==='active'?'#B42318':'#2448C2',edit:()=>this.setState({edit:r.id})});}),
+      editing:!!e,isPartnerJob:!!e&&/partner/.test(e.by),editCompany:e?e.company:'',editTitle:e?e.title:'',close:()=>this.setState({edit:null})};}
+}
+</script>
+</body>
+</html>

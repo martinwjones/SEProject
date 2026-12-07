@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job detail and apply — desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2448C2;text-decoration:none}a:hover{color:#1A3591}
+.ghost:hover{background:#EEF1F6}
+.cv:hover{border-color:#98A2B3}
+button{font-family:inherit}
+.desc li{margin-bottom:6px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #101828; min-height: 100vh; background: #F6F7F9">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E4E7EC">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; color: #101828; font-weight: 700; font-size: 17px">
+        <span style="width: 30px; height: 30px; border-radius: 8px; background: #2448C2; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg></span>
+        Awesome Jobs
+      </a>
+      <sc-if value="{{signedIn}}" hint-placeholder-val="{{ true }}">
+        <a href="SeekerAccount.dc.html" style="display: flex; align-items: center; gap: 10px; color: #101828; font-size: 14px; font-weight: 500"><span style="width: 32px; height: 32px; border-radius: 50%; background: #DCE4FF; color: #1A3591; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">DP</span>Dilnoza</a>
+      </sc-if>
+      <sc-if value="{{signedOut}}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{openApply}}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #D0D5DD; background: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer">Sign in</button>
+      </sc-if>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 20px 24px 64px">
+    <a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; margin-bottom: 16px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      Back to results <span style="font-weight: 400; color: #667085">· Engineering, Senior</span>
+    </a>
+
+    <sc-if value="{{closed}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="margin-bottom: 16px; background: #FFF6E5; border: 1px solid #F5D9A8; color: #7A4A00; border-radius: 12px; padding: 14px 16px; font-size: 14px"><strong>This job is no longer accepting applications.</strong> It was filled or has expired. <a href="Main.dc.html">See similar jobs</a></div>
+    </sc-if>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <article style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; overflow: hidden">
+        <div style="padding: 28px 28px 24px; border-bottom: 1px solid #F2F4F7; display: flex; gap: 18px; align-items: flex-start">
+          <span aria-hidden="true" style="flex: 0 0 64px; height: 64px; border-radius: 14px; background: #E8EEFF; color: #1A3591; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700">LD</span>
+          <div style="flex: 1; min-width: 0">
+            <h1 style="margin: 0 0 6px; font-size: 26px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Senior React Developer</h1>
+            <p style="margin: 0 0 14px; font-size: 15px; color: #475467">Lumen Digital · Singapore · Hybrid · Posted 2 hours ago</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <span style="font-size: 12px; font-weight: 600; color: #1A3591; background: #EEF2FF; padding: 5px 10px; border-radius: 6px">Full-time</span>
+              <span style="font-size: 12px; font-weight: 600; color: #1A3591; background: #EEF2FF; padding: 5px 10px; border-radius: 6px">Senior</span>
+              <span style="font-size: 12px; font-weight: 600; color: #1A3591; background: #EEF2FF; padding: 5px 10px; border-radius: 6px">Engineering</span>
+              <span style="font-size: 12px; font-weight: 500; color: #344054; background: #F2F4F7; padding: 5px 10px; border-radius: 6px">SGD 7,000–9,500 / month</span>
+            </div>
+          </div>
+        </div>
+        <div class="desc" style="padding: 24px 28px 32px; font-size: 15px; line-height: 1.65; color: #344054">
+          <h2 style="margin: 0 0 8px; font-size: 17px; color: #101828">About the role</h2>
+          <p style="margin: 0 0 20px">You'll lead front-end work on our customer analytics platform, used by 40 retail brands across Southeast Asia. You'll work closely with design and two backend squads, and help shape our component library.</p>
+          <h2 style="margin: 0 0 8px; font-size: 17px; color: #101828">What you'll do</h2>
+          <ul style="margin: 0 0 20px; padding-left: 20px">
+            <li>Build fast, accessible React and TypeScript features end to end</li>
+            <li>Own performance budgets for our mobile web experience</li>
+            <li>Review code and mentor two mid-level engineers</li>
+          </ul>
+          <h2 style="margin: 0 0 8px; font-size: 17px; color: #101828">What you'll bring</h2>
+          <ul style="margin: 0 0 20px; padding-left: 20px">
+            <li>5+ years building production web apps, 3+ with React</li>
+            <li>Comfortable with Node.js APIs and REST/GraphQL</li>
+            <li>A habit of writing tests and clear pull requests</li>
+          </ul>
+          <h2 style="margin: 0 0 8px; font-size: 17px; color: #101828">Benefits</h2>
+          <p style="margin: 0">Two office days a week in Tanjong Pagar, 18 days annual leave, learning budget, health cover.</p>
+        </div>
+      </article>
+
+      <aside style="flex: 1 1 300px; max-width: 360px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px">
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <sc-if value="{{canApply}}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{openApply}}" style="height: 48px; border: 0; border-radius: 10px; background: #2448C2; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Apply now</button>
+            <p style="margin: 0; font-size: 13px; color: #667085; text-align: center">Takes about 30 seconds — just pick a CV</p>
+          </sc-if>
+          <sc-if value="{{applied}}" hint-placeholder-val="{{ false }}">
+            <div style="height: 48px; border-radius: 10px; background: #E7F6EC; color: #146C2E; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg>Already applied</div>
+            <p style="margin: 0; font-size: 13px; color: #667085; text-align: center">Applied today with Dilnoza_Perera_CV_2026.pdf</p>
+          </sc-if>
+          <sc-if value="{{closed}}" hint-placeholder-val="{{ false }}">
+            <div style="height: 48px; border-radius: 10px; background: #F2F4F7; color: #475467; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">Applications closed</div>
+          </sc-if>
+          <div style="display: flex; gap: 8px">
+            <button type="button" onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="flex: 1; height: 42px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #344054; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{saveFill}}" stroke="{{saveStroke}}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>{{saveLabel}}</button>
+            <button type="button" onClick="{{share}}" style="flex: 1; height: 42px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #344054; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"></path><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg>Copy link</button>
+          </div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 20px">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px">
+            <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: #E8EEFF; color: #1A3591; display: inline-flex; align-items: center; justify-content: center; font-weight: 700">LD</span>
+            <div><h2 style="margin: 0; font-size: 15px">Lumen Digital</h2><p style="margin: 0; font-size: 13px; color: #667085">3 open roles</p></div>
+          </div>
+          <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: #475467">Customer analytics for retail brands across Southeast Asia. 120 people in Singapore and London.</p>
+          <a href="Main.dc.html" style="font-size: 14px; font-weight: 600">lumendigital.example ↗</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: rgba(16,24,40,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+      <div role="dialog" aria-modal="true" aria-labelledby="ap-title" style="width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 20px 48px rgba(16,24,40,.2); overflow: hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid #F2F4F7">
+          <div><p style="margin: 0 0 2px; font-size: 12px; font-weight: 600; color: #667085; text-transform: uppercase; letter-spacing: 0.05em">{{stepLabel}}</p><h2 id="ap-title" style="margin: 0; font-size: 18px">{{modalTitle}}</h2></div>
+          <button type="button" aria-label="Close" onClick="{{close}}" class="ghost" style="width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+
+        <sc-if value="{{stepSignIn}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+            <p style="margin: 0 0 4px; font-size: 14px; color: #475467">Sign in once and you'll come straight back to this application.</p>
+            <button type="button" onClick="{{signIn}}" style="height: 48px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Continue with LinkedIn</button>
+            <button type="button" onClick="{{signIn}}" style="height: 48px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Continue with Google</button>
+            <button type="button" onClick="{{signIn}}" style="height: 48px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Continue with Microsoft</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{stepCv}}" hint-placeholder-val="{{ true }}">
+          <div style="padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 10px">
+            <p style="margin: 0 0 4px; font-size: 14px; color: #475467">Applying as <strong style="color: #101828">Dilnoza Perera</strong> · dilnoza.perera@example.com</p>
+            <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+              <legend style="font-size: 14px; font-weight: 600; margin-bottom: 8px">Choose a CV</legend>
+              <sc-for list="{{cvs}}" as="cv" hint-placeholder-count="2">
+                <label class="cv" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; cursor: pointer; border: {{cv.border}}; background: {{cv.bg}}">
+                  <input type="radio" name="cv" checked="{{cv.checked}}" onChange="{{cv.pick}}" style="margin: 0; width: 18px; height: 18px; accent-color: #2448C2">
+                  <span aria-hidden="true" style="font-size: 11px; font-weight: 700; color: {{cv.badgeFg}}; background: {{cv.badgeBg}}; padding: 4px 6px; border-radius: 4px">{{cv.kind}}</span>
+                  <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{cv.name}}</span><span style="display: block; font-size: 12px; color: #667085">{{cv.meta}}</span></span>
+                </label>
+              </sc-for>
+            </fieldset>
+            <button type="button" onClick="{{upload}}" style="margin-top: 4px; border: 1.5px dashed #D0D5DD; border-radius: 10px; background: #FCFCFD; padding: 16px; text-align: center; cursor: pointer; font-size: 14px; color: #475467">
+              <strong style="color: #2448C2">Upload a new CV</strong> or drag it here<br><span style="font-size: 12px; color: #667085">PDF, DOCX or DOC · max 5 MB · saved for next time</span>
+            </button>
+            <button type="button" onClick="{{submit}}" style="margin-top: 8px; height: 48px; border: 0; border-radius: 10px; background: #2448C2; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Submit application</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{stepDone}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 32px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px">
+            <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: #E7F6EC; display: inline-flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#146C2E" stroke-width="2.4" stroke-linecap="round"><path d="M4 12l5 5L20 6"></path></svg></span>
+            <p style="margin: 0; font-size: 15px; color: #344054">Lumen Digital has your application and <strong>{{chosenCv}}</strong>.</p>
+            <p style="margin: 0; font-size: 14px; color: #667085">We've emailed you a confirmation.</p>
+            <div style="display: flex; gap: 8px; margin-top: 12px">
+              <a href="SeekerAccount.dc.html" style="height: 42px; padding: 0 16px; border: 1px solid #D0D5DD; border-radius: 10px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: #344054">My applications</a>
+              <a href="Main.dc.html" style="height: 42px; padding: 0 16px; border-radius: 10px; background: #2448C2; color: #FFFFFF; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600">Keep browsing</a>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #101828; color: #FFFFFF; font-size: 14px; padding: 12px 16px; border-radius: 10px; z-index: 11">{{toastText}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"signedIn":{"editor":"boolean","default":true,"section":"State"},"jobState":{"editor":"enum","options":["open","alreadyApplied","closed"],"default":"open","section":"State"},"$preview":{"width":1440,"height":1100}}'>
+const CVS=[{id:'c1',name:'Dilnoza_Perera_CV_2026.pdf',meta:'Uploaded 3 Nov 2026 · 182 KB · last used for Frontend Engineer',kind:'PDF',badgeBg:'#FDECEC',badgeFg:'#B42318'},
+{id:'c2',name:'Dilnoza_Perera_Backend_CV.docx',meta:'Uploaded 14 Aug 2026 · 96 KB',kind:'DOCX',badgeBg:'#E8EEFF',badgeFg:'#1A3591'}];
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={step:null,cv:'c1',signed:null,applied:false,saved:false,toast:''};}
+  flash(t){this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),2400);}
+  renderVals(){
+    const s=this.state,signedIn=s.signed!==null?s.signed:(this.props.signedIn??true),js=this.props.jobState??'open';
+    const closed=js==='closed',applied=s.applied||js==='alreadyApplied';
+    const step=s.step,chosen=CVS.find(c=>c.id===s.cv);
+    return{signedIn,signedOut:!signedIn,closed,applied:applied&&!closed,canApply:!applied&&!closed,
+      saved:s.saved,saveFill:s.saved?'#2448C2':'none',saveStroke:s.saved?'#2448C2':'currentColor',saveLabel:s.saved?'Saved':'Save',
+      modalOpen:!!step,stepSignIn:step==='signin',stepCv:step==='cv',stepDone:step==='done',
+      stepLabel:step==='signin'?'Step 1 of 2':step==='cv'?(signedIn&&s.signed===null?'Apply':'Step 2 of 2'):'Done',
+      modalTitle:step==='signin'?'Sign in to apply':step==='cv'?'Senior React Developer':'Application sent',
+      chosenCv:chosen?chosen.name:'',toast:!!s.toast,toastText:s.toast,
+      cvs:CVS.map(c=>{const on=s.cv===c.id;return Object.assign({},c,{checked:on,pick:()=>this.setState({cv:c.id}),border:on?'1.5px solid #2448C2':'1px solid #E4E7EC',bg:on?'#F5F8FF':'#FFFFFF'});}),
+      openApply:()=>this.setState({step:signedIn?'cv':'signin'}),close:()=>this.setState({step:null}),
+      signIn:()=>this.setState({signed:true,step:'cv'}),
+      upload:()=>this.flash('Opens the file picker — checked for type, size and malware before it’s saved'),
+      submit:()=>this.setState({step:'done',applied:true}),
+      toggleSave:()=>{if(!signedIn){this.setState({step:'signin'});return;}this.setState({saved:!s.saved});this.flash(s.saved?'Removed from saved jobs':'Saved');},
+      share:()=>this.flash('Link copied to clipboard')};
+  }
+}
+</script>
+</body>
+</html>

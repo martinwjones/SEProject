@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI applicant search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2448C2;text-decoration:none}a:hover{color:#1A3591}
+button,textarea{font-family:inherit}
+.res:hover{border-color:#C9D2E3}
+.ex:hover{background:#EEF1F6}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #101828; min-height: 100vh; background: #F6F7F9">
+  <div style="max-width: 920px; margin: 0 auto; padding: 28px 24px 64px">
+    <a href="PartnerDashboard.dc.html" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; margin-bottom: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Dashboard</a>
+    <h1 style="margin: 0 0 4px; font-size: 24px">Search applicants</h1>
+    <p style="margin: 0 0 18px; font-size: 14px; color: #475467">Describe who you need in plain words. We search the CVs of everyone who applied to BrightPath — 1,284 people.</p>
+
+    <div style="background: #FFFFFF; border: 1px solid #D0D5DD; border-radius: 14px; padding: 6px; box-shadow: 0 1px 2px rgba(16,24,40,.04)">
+      <label><span style="position: absolute; left: -9999px">Describe the applicant you're looking for</span>
+        <textarea value="{{q}}" onInput="{{setQ}}" rows="2" placeholder="e.g. team lead with 5+ years in contact centres, based in Manchester" style="display: block; width: 100%; box-sizing: border-box; border: 0; outline: none; resize: none; padding: 12px 14px; font-size: 16px; line-height: 1.5; color: #101828"></textarea></label>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 6px 4px 12px">
+        <span style="font-size: 12px; color: #667085">Searches are screened for fairness and logged for compliance.</span>
+        <button type="button" onClick="{{run}}" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #2448C2; color: #FFFFFF; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Search</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 24px">
+      <span style="font-size: 13px; color: #667085; align-self: center">Try:</span>
+      <sc-for list="{{examples}}" as="e" hint-placeholder-count="3">
+        <button type="button" class="ex" onClick="{{e.use}}" style="height: 32px; padding: 0 12px; border: 1px solid #E4E7EC; border-radius: 999px; background: #FFFFFF; font-size: 13px; color: #344054; cursor: pointer">{{e.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="background: #FFFFFF; border: 1px solid #F5D9A8; border-radius: 14px; padding: 20px 22px; display: flex; gap: 14px">
+        <span aria-hidden="true" style="flex: 0 0 36px; height: 36px; border-radius: 50%; background: #FFF6E5; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B54708" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg></span>
+        <div style="flex: 1">
+          <h2 style="margin: 0 0 6px; font-size: 16px">We can't run this search</h2>
+          <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: #475467">It filters on <strong style="color: #101828">{{blockedWhat}}</strong>. These are protected characteristics, and hiring decisions can't be based on them. No applicant data was searched.</p>
+          <p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #344054">Search by skills, experience and location instead:</p>
+          <button type="button" onClick="{{useSuggestion}}" style="text-align: left; border: 1px solid #C7D3F6; background: #F5F8FF; color: #1A3591; border-radius: 10px; padding: 10px 14px; font-size: 14px; cursor: pointer">“{{suggestion}}”</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px">
+        <p style="margin: 0; font-size: 14px; color: #475467"><strong style="color: #101828">3 matching applicants</strong>, best match first · 0.8 s</p>
+        <span style="font-size: 12px; color: #667085; background: #F2F4F7; padding: 4px 10px; border-radius: 999px">2 new CVs still processing</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <sc-for list="{{results}}" as="r" hint-placeholder-count="3">
+          <article class="res" style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 16px">
+            <div style="flex: 1 1 420px; min-width: 0">
+              <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><a href="PartnerApplicants.dc.html" style="font-size: 16px; font-weight: 600; color: #101828">{{r.name}}</a><span style="font-size: 13px; color: #475467">{{r.loc}}</span></div>
+              <p style="margin: 6px 0 10px; font-size: 14px; line-height: 1.55; color: #344054">{{r.why}}</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{r.skills}}" as="sk" hint-placeholder-count="3"><span style="font-size: 12px; font-weight: 500; color: #146C2E; background: #E7F6EC; padding: 3px 8px; border-radius: 6px">✓ {{sk}}</span></sc-for>
+              </div>
+            </div>
+            <div style="flex: 0 0 200px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+              <span style="font-size: 12px; color: #667085">Match</span>
+              <div style="display: flex; align-items: center; gap: 8px; width: 100%"><div style="flex: 1; height: 8px; background: #EEF1F6; border-radius: 4px; overflow: hidden"><div style="height: 8px; background: #2448C2; width: {{r.pct}}"></div></div><span style="font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums">{{r.pct}}</span></div>
+              <a href="PartnerApplicants.dc.html" style="font-size: 13px; font-weight: 500; display: inline-flex; gap: 6px; align-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>{{r.cv}}</a>
+              <span style="font-size: 12px; color: #667085">{{r.applied}}</span>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px dashed #D0D5DD; border-radius: 12px; padding: 40px 24px; text-align: center"><p style="margin: 0 0 4px; font-weight: 600">No matching applicants found</p><p style="margin: 0; font-size: 14px; color: #475467">Try fewer requirements, a wider location, or a lower years-of-experience bar.</p></div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+const OK='Team lead with 5+ years in contact centres, based in Manchester';
+const BAD='Female team lead in her late twenties, based in Manchester';
+const RES=[{name:'Priya Raman',loc:'Manchester',pct:'92%',why:'7 years in contact-centre operations, the last 3 leading a 14-person team at a telecoms provider. Lives in Manchester.',skills:['Team leadership','Contact centre','Workforce planning'],cv:'Priya_Lead_CV.pdf',applied:'Applied to 2 BrightPath jobs'},
+{name:'Lewis Grant',loc:'Salford',pct:'84%',why:'6 years in customer service, 2 as shift supervisor for a utilities BPO. Salford is 3 miles from Manchester.',skills:['Shift supervision','Contact centre','Coaching'],cv:'CV_Lewis_Grant.pdf',applied:'Applied to 3 BrightPath jobs'},
+{name:'Mei Lin Tan',loc:'Manchester',pct:'71%',why:'5 years in retail banking support including 18 months as acting team lead.',skills:['Team leadership','Complaints handling'],cv:'MeiLin_Tan_CV.pdf',applied:'Applied to 1 BrightPath job'}];
+const RX=[[/\b(female|male|woman|women|man|men|girl|guy|her|his)\b/i,'gender'],[/\b(twenties|thirties|forties|young|old|under \d+|over \d+|age|graduate under)\b/i,'age'],[/\b(christian|muslim|hindu|jewish|religio\w*)\b/i,'religion'],[/\b(married|single|kids|children)\b/i,'marital status'],[/\bnative\b/i,'national origin']];
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={q:OK,ran:'ok'};}
+  classify(q){const hits=RX.filter(([r])=>r.test(q)).map(x=>x[1]);return [...new Set(hits)];}
+  renderVals(){const s=this.state;const hits=s.ran==='blocked'?this.classify(s.q):[];
+    return{q:s.q,setQ:e=>this.setState({q:e.target.value}),
+      run:()=>{const h=this.classify(s.q);this.setState({ran:h.length?'blocked':(s.q.trim()?'ok':'none')});},
+      examples:[{label:'Team lead, 5+ yrs contact centre, Manchester',use:()=>this.setState({q:OK,ran:'ok'})},
+        {label:'Backend engineer, 6+ yrs Node.js and J2EE, Austin',use:()=>this.setState({q:'Backend engineer with 6+ years of Node.js and J2EE experience based in Austin, Texas',ran:'none'})},
+        {label:'Female team lead in her late twenties',use:()=>this.setState({q:BAD,ran:'blocked'})}],
+      blocked:s.ran==='blocked',blockedWhat:hits.join(' and ')||'a protected characteristic',suggestion:OK,useSuggestion:()=>this.setState({q:OK,ran:'ok'}),
+      hasResults:s.ran==='ok',noResults:s.ran==='none',results:RES};}
+}
+</script>
+</body>
+</html>

@@ -134,7 +134,7 @@ This section expands the stakeholder brief into numbered, testable use cases. Ea
 * **Actor:** Anonymous or authenticated job seeker.
 * **Preconditions:** Listing page is loaded.
 * **Main flow:**
-  1. Sidebar shows Category, Job Type, Job Level groups, **expanded by default**, each value with a live count.
+  1. Sidebar shows Work arrangement (Remote / Hybrid / On-site), Category, Job Type, Job Level groups, **expanded by default**, each value with a live count. *(Work arrangement added in Milestone 2 at stakeholder request.)*
   2. Seeker multi-selects values within and across groups; results update instantly.
   3. Active filters appear as removable chips and are encoded in the URL.
 * **Alternate / exception flows:**
