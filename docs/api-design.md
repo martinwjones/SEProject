@@ -267,7 +267,7 @@ The tenant comes from the token on every call. "Own company" is implicit through
 | `GET /dashboard` | `dashboard:read` | `{ counts: { active, draft, expired, takenDown, applicantsTotal, applicantsNew }, recentApplications[] }` | PARTNER-005 |
 | `GET /jobs` | `job:read` | Table rows: title, status, postedAt, expiresAt, `applicants: { total, new }`. Filter `status`, `q`; sort; page | PARTNER-005 |
 | `POST /jobs` | `job:write` | Create a **draft** (all fields optional except title) → 201 + `ETag` | PARTNER-006 |
-| `GET /jobs/{jobId}` | `job:read` | Full job incl. Editor.js description, `publishReadiness: { ready, missing[] }` | PARTNER-006 |
+| `GET /jobs/{jobId}` | `job:read` | Full job incl. Editor.js description, `publishReadiness: { ready, missing[], recommended[] }`. `missing` blocks publishing. `recommended` (currently `salary`) doesn't block it, but the editor prompts for it | PARTNER-006 |
 | `PATCH /jobs/{jobId}` | `job:write` | Partial update (JSON Merge Patch), `If-Match` required | PARTNER-006 |
 | `POST /jobs/{jobId}/publish` | `job:write` | Draft → active. Checks tags, country, city (unless remote) and remote eligibility (if remote); `expiresAt` defaults to +60 days. 422 lists missing fields | PARTNER-006 |
 | `POST /jobs/{jobId}/take-down` | `job:takedown` | Active → taken_down. Optional `{ reason }` | PARTNER-007 |

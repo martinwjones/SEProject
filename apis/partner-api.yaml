@@ -1328,15 +1328,25 @@ components:
           format: date-time
         publishReadiness:
           type: object
-          required: [ready, missing]
+          required: [ready, missing, recommended]
           properties:
             ready:
               type: boolean
             missing:
               type: array
+              description: Required fields; publishing is blocked until empty
               items:
                 type: string
                 enum: [title, description, country, city, remoteEligibility, category, type, level]
+            recommended:
+              type: array
+              description: >-
+                Fields that don't block publishing but that seekers rely on (persona pain
+                point: listings lacking salary). Editors show a nudge and ask once before
+                publishing without them.
+              items:
+                type: string
+                enum: [salary]
         applicants:
           $ref: '#/components/schemas/ApplicantCounts'
         createdBy:

@@ -66,14 +66,20 @@ button,select,input{font-family:inherit}
           </fieldset>
         </sc-if>
         <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
-          <label style="flex: 1 1 120px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Salary from <span style="color: #667085; font-weight: 400; font-size: 12px">Optional — pay gets more applicants</span><input class="f" value="{{salFrom}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
-          <label style="flex: 1 1 120px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">to<input class="f" value="{{salTo}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+          <label style="flex: 1 1 120px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Salary from <span style="color: #B54708; font-weight: 600; font-size: 12px">Recommended</span><input class="f" id="sal-from" inputmode="numeric" placeholder="e.g. 24,000" value="{{salFrom}}" onInput="{{setFrom}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
+          <label style="flex: 1 1 120px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">to<input class="f" inputmode="numeric" placeholder="e.g. 27,000" value="{{salTo}}" onInput="{{setTo}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 12px; font-size: 15px"></label>
           <label style="flex: 0 1 150px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Currency <span style="color: #667085; font-weight: 400; font-size: 12px">{{currencyHint}}</span>
             <select class="f" value="{{currency}}" onChange="{{setCurrency}}" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 10px; font-size: 15px; background: #fff">
               <sc-for list="{{currencies}}" as="cu" hint-placeholder-count="5"><option value="{{cu}}">{{cu}}</option></sc-for>
             </select></label>
           <label style="flex: 0 1 130px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Per<select class="f" style="height: 44px; border: 1px solid #D0D5DD; border-radius: 8px; padding: 0 10px; font-size: 15px; background: #fff"><option>Year</option><option>Month</option><option>Hour</option></select></label>
         </div>
+        <sc-if value="{{noSalary}}" hint-placeholder-val="{{ true }}">
+          <div role="note" style="display: flex; gap: 12px; align-items: flex-start; background: #FFFAEB; border: 1px solid #FEDF89; border-radius: 10px; padding: 12px 14px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B54708" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
+            <div style="font-size: 13px; line-height: 1.5; color: #7A2E0E"><strong style="color: #93370D">Add a salary range so seekers can judge the role.</strong> Job seekers tell us missing pay is one of their biggest frustrations. Even a broad range helps, and you can still publish without one.</div>
+          </div>
+        </sc-if>
       </section>
 
       <section style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
@@ -113,7 +119,7 @@ button,select,input{font-family:inherit}
         <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
           <sc-for list="{{checks}}" as="c" hint-placeholder-count="5">
             <li style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: {{c.fg}}">
-              <span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: {{c.dotBg}}; color: #fff; font-size: 12px; font-weight: 700">{{c.mark}}</span>{{c.label}}<span style="position: absolute; left: -9999px">{{c.sr}}</span></li>
+              <span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: {{c.dotBg}}; color: #fff; font-size: 12px; font-weight: 700">{{c.mark}}</span>{{c.label}}<span style="margin-left: auto; font-size: 12px; color: {{c.fg}}">{{c.tag}}</span><span style="position: absolute; left: -9999px">{{c.sr}}</span></li>
           </sc-for>
         </ul>
       </div>
@@ -121,11 +127,23 @@ button,select,input{font-family:inherit}
         <p style="margin: 0 0 10px; font-size: 12px; font-weight: 600; color: #667085; text-transform: uppercase; letter-spacing: 0.05em">Preview on the job board</p>
         <div style="border: 1px solid #E4E7EC; border-radius: 10px; padding: 14px; display: flex; gap: 12px">
           <span aria-hidden="true" style="flex: 0 0 36px; height: 36px; border-radius: 9px; background: #F4EBFF; color: #5B2BB5; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">BP</span>
-          <div style="min-width: 0"><p style="margin: 0; font-size: 14px; font-weight: 600">{{titleOrPlaceholder}}</p><p style="margin: 2px 0 6px; font-size: 12px; color: #475467">BrightPath BPO · {{previewLoc}}</p><p style="margin: 0 0 4px; font-size: 12px; color: #344054">{{previewTags}}</p><p style="margin: 0; font-size: 12px; font-weight: 600; color: #101828">{{previewSalary}}</p></div>
+          <div style="min-width: 0"><p style="margin: 0; font-size: 14px; font-weight: 600">{{titleOrPlaceholder}}</p><p style="margin: 2px 0 6px; font-size: 12px; color: #475467">BrightPath BPO · {{previewLoc}}</p><p style="margin: 0 0 4px; font-size: 12px; color: #344054">{{previewTags}}</p><p style="margin: 0; font-size: 12px; font-weight: 600; color: {{previewSalaryFg}}">{{previewSalary}}</p></div>
         </div>
       </div>
     </aside>
   </div>
+  <sc-if value="{{askSalary}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: rgba(16,24,40,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="ns-h" style="width: 100%; max-width: 440px; background: #FFFFFF; border-radius: 16px; padding: 24px; box-shadow: 0 20px 48px rgba(16,24,40,.2)">
+        <h2 id="ns-h" style="margin: 0 0 8px; font-size: 18px">Publish without a salary?</h2>
+        <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.55; color: #475467">Job seekers tell us pay is one of the first things they look for. Even a broad range is fine.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap">
+          <button type="button" onClick="{{publishAnyway}}" style="height: 40px; padding: 0 14px; border: 1px solid #D0D5DD; border-radius: 8px; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #344054; cursor: pointer">Publish anyway</button>
+          <button type="button" onClick="{{addSalary}}" style="height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #2448C2; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer">Add a salary range</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
@@ -135,7 +153,7 @@ const COUNTRIES=[['GB','United Kingdom','GBP'],['SG','Singapore','SGD'],['LK','S
 const CURRENCIES=['GBP','SGD','LKR','AUD','MYR','INR','USD','EUR'];
 const NAME={};COUNTRIES.forEach(c=>NAME[c[0]]=c[1]);
 class Component extends DCLogic {
-  constructor(p){super(p);this.state={title:'Customer Success Associate',work:'On-site',country:'GB',city:'Manchester',region:'Greater Manchester',currency:null,scope:null,elig:['GB'],type:'Full-time',level:null,published:false};}
+  constructor(p){super(p);this.state={title:'Customer Success Associate',work:'On-site',country:'GB',city:'Manchester',region:'Greater Manchester',currency:null,scope:null,elig:['GB'],type:'Full-time',level:null,published:false,salFrom:'',salTo:'',askSalary:false};}
   chip(on){return{border:on?'1.5px solid #2448C2':'1px solid #D0D5DD',bg:on?'#EEF2FF':'#FFFFFF',fg:on?'#1A3591':'#344054'};}
   renderVals(){const s=this.state,remote=s.work==='Remote';
     const defCur=(COUNTRIES.find(c=>c[0]===s.country)||[])[2]||'USD',cur=s.currency||defCur;
@@ -143,6 +161,7 @@ class Component extends DCLogic {
     const checks=[['Title',!!s.title.trim()],['Description',true],['Country',!!s.country],
       remote?['Who can apply',!!scopeOk]:['City',!!s.city.trim()],['Category',true],['Job type',!!s.type],['Job level',!!s.level]];
     const missing=checks.filter(c=>!c[1]).length,ready=missing===0;
+    const hasSalary=!!(s.salFrom.trim()||s.salTo.trim());
     const where=remote?(s.scope==='worldwide'?'Remote · anywhere':s.scope==='countries'?'Remote · '+s.elig.join(', '):'Remote · '+NAME[s.country]+' only'):[s.city,NAME[s.country]].filter(Boolean).join(', ');
     return{title:s.title,titleOrPlaceholder:s.title.trim()||'Untitled job',setTitle:e=>this.setState({title:e.target.value}),
       works:['On-site','Hybrid','Remote'].map(w=>{const on=s.work===w;return{label:w,on,bg:on?'#FFFFFF':'transparent',fg:on?'#101828':'#475467',shadow:on?'0 1px 2px rgba(16,24,40,.1)':'none',
@@ -153,18 +172,22 @@ class Component extends DCLogic {
       scopes:[['country','Only people living in '+NAME[s.country]],['countries','People living in selected countries'],['worldwide','Anyone, anywhere']].map(([k,l])=>({label:l,on:s.scope===k,pick:()=>this.setState({scope:k})})),
       scopeCountries:s.scope==='countries',
       eligible:COUNTRIES.map(c=>{const on=s.elig.includes(c[0]);return Object.assign({name:c[1],on,pick:()=>this.setState({elig:on?s.elig.filter(x=>x!==c[0]):s.elig.concat(c[0])})},this.chip(on));}),
-      salFrom:remote&&cur==='USD'?'3,800':'24,000',salTo:remote&&cur==='USD'?'4,500':'27,000',
+      salFrom:s.salFrom,salTo:s.salTo,setFrom:e=>this.setState({salFrom:e.target.value}),setTo:e=>this.setState({salTo:e.target.value}),noSalary:!hasSalary,
+      askSalary:s.askSalary,publishAnyway:()=>this.setState({askSalary:false,published:true}),
+      addSalary:()=>{this.setState({askSalary:false});const el=document.getElementById('sal-from');if(el){el.focus();el.scrollIntoView({block:'center'});}},
       currencies:CURRENCIES,currency:cur,setCurrency:e=>this.setState({currency:e.target.value}),
       currencyHint:cur===defCur?'From country':'Differs from country',
       tagGroups:[{label:'Job type',missing:!s.type,opts:TYPES.map(t=>Object.assign({label:t,on:s.type===t,pick:()=>this.setState({type:t})},this.chip(s.type===t)))},
         {label:'Job level',missing:!s.level,opts:LEVELS.map(t=>Object.assign({label:t,on:s.level===t,pick:()=>this.setState({level:t})},this.chip(s.level===t)))}],
-      checks:checks.map(([l,ok])=>({label:l,mark:ok?'✓':'!',dotBg:ok?'#12B76A':'#F04438',fg:ok?'#344054':'#B42318',sr:ok?'done':'missing'})),
+      checks:checks.map(([l,ok])=>({label:l,mark:ok?'✓':'!',dotBg:ok?'#12B76A':'#F04438',fg:ok?'#344054':'#B42318',sr:ok?'done':'missing',tag:ok?'':'Required'}))
+        .concat([{label:'Salary range',mark:hasSalary?'✓':'–',dotBg:hasSalary?'#12B76A':'#F79009',fg:hasSalary?'#344054':'#B54708',sr:hasSalary?'done':'recommended',tag:hasSalary?'':'Recommended'}]),
       notReady:!ready||s.published,pubBg:s.published?'#E7F6EC':(ready?'#2448C2':'#E4E7EC'),pubFg:s.published?'#146C2E':(ready?'#FFFFFF':'#667085'),
       pubLabel:s.published?'Published ✓':(ready?'Publish job':'Publish ('+missing+' missing)'),
       statusLabel:s.published?'Active':'Draft',statusBg:s.published?'#E7F6EC':'#F2F4F7',statusFg:s.published?'#146C2E':'#344054',
       previewLoc:where,previewTags:['BPO/Outsourcing',s.type,s.level||'Level?'].filter(Boolean).join(' · '),
-      previewSalary:cur+' '+(remote&&cur==='USD'?'3,800–4,500':'24,000–27,000')+' / year',
-      publish:()=>{if(ready)this.setState({published:true});}};}
+      previewSalary:hasSalary?cur+' '+[s.salFrom.trim(),s.salTo.trim()].filter(Boolean).join('–')+' / year':'No pay shown — add a range above',
+      previewSalaryFg:hasSalary?'#101828':'#B54708',
+      publish:()=>{if(!ready)return;if(!hasSalary){this.setState({askSalary:true});return;}this.setState({published:true});}};}
 }
 </script>
 </body>
